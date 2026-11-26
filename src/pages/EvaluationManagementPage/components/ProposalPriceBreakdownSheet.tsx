@@ -33,9 +33,13 @@ interface ProposalPriceBreakdownSheetProps {
   proposalId: string;
   vendorName?: string;
   submissionDate?: string;
-  evaluationScore?: string;
+  // null/undefined means no scoring has been submitted yet ("Not scored").
+  evaluationScore?: number | null;
   rank?: string;
 }
+
+// Shown when a value is missing, instead of made-up demo data.
+const EMPTY_VALUE = "—";
 
 export const ProposalPriceBreakdownSheet = ({
   proposalId,
@@ -176,7 +180,10 @@ export const ProposalPriceBreakdownSheet = ({
       accessorKey: "component",
       header: "Line Item / Component",
       cell: ({ row }) => (
-        <div className={`font-medium ${row.original.level > 0 ? "pl-6" : ""}`}>
+        <div
+          className={`font-medium max-w-[180px] whitespace-normal [overflow-wrap:anywhere] ${row.original.level > 0 ? "pl-6" : ""}`}
+          title={row.original.component}
+        >
           {row.original.component}
         </div>
       ),
@@ -185,7 +192,10 @@ export const ProposalPriceBreakdownSheet = ({
       accessorKey: "description",
       header: "Description (Optional)",
       cell: ({ row }) => (
-        <div className="text-gray-600 dark:text-gray-400">
+        <div
+          className="text-gray-600 dark:text-gray-400 max-w-[240px] whitespace-normal [overflow-wrap:anywhere] line-clamp-3"
+          title={row.original.description || undefined}
+        >
           {row.original.description || "-"}
         </div>
       ),
@@ -201,14 +211,16 @@ export const ProposalPriceBreakdownSheet = ({
       accessorKey: "unitPrice",
       header: "Unit Price",
       cell: ({ row }) => (
-        <div className="text-right">{formatPrice(row.original.unitPrice)}</div>
+        <div className="text-right whitespace-nowrap">
+          {formatPrice(row.original.unitPrice)}
+        </div>
       ),
     },
     {
       accessorKey: "subtotal",
       header: "Total",
       cell: ({ row }) => (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium whitespace-nowrap">
           {formatPrice(row.original.subtotal)}
         </div>
       ),
@@ -226,7 +238,7 @@ export const ProposalPriceBreakdownSheet = ({
           View Breakdown
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-4xl p-0 overflow-y-auto ">
+      <SheetContent className="w-full sm:max-w-5xl p-0 overflow-y-auto ">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <div className="flex items-center gap-3">
@@ -249,7 +261,7 @@ export const ProposalPriceBreakdownSheet = ({
           {/* Title */}
           <div className="mb-6">
             <h1 className="text-xl font-semibold text-gray-900 dark:text-slate-200">
-              {vendorName || "Zenith Solutions"} Price Breakdown
+              {vendorName || "Vendor"} Price Breakdown
             </h1>
           </div>
 
@@ -260,7 +272,7 @@ export const ProposalPriceBreakdownSheet = ({
                 Submitted by
               </p>
               <p className="text-base font-medium text-gray-900 dark:text-slate-200">
-                {vendorName || "Zenith Solutions"}
+                {vendorName || EMPTY_VALUE}
               </p>
             </div>
             <div>
@@ -268,7 +280,7 @@ export const ProposalPriceBreakdownSheet = ({
                 Submission Date
               </p>
               <p className="text-base text-gray-900 dark:text-slate-200">
-                {submissionDate || "April 30, 2025"}
+                {submissionDate || EMPTY_VALUE}
               </p>
             </div>
           </div>
@@ -279,7 +291,9 @@ export const ProposalPriceBreakdownSheet = ({
                 Evaluation Score
               </p>
               <p className="text-base text-gray-900 dark:text-slate-200">
-                {evaluationScore ? `${Number(evaluationScore).toFixed(0)}%` : "0%"}
+                {evaluationScore == null
+                  ? "Not scored"
+                  : `${Number(evaluationScore).toFixed(0)}%`}
               </p>
             </div>
             <div>
@@ -288,7 +302,7 @@ export const ProposalPriceBreakdownSheet = ({
               </p>
               <div className="flex items-center gap-2">
                 <span className="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded">
-                  {rank || "Best Price"}
+                  {rank || EMPTY_VALUE}
                 </span>
               </div>
             </div>

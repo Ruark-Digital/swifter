@@ -31,3 +31,17 @@ export const getBidRankLabel = (rank: unknown): string => {
   if (!label || label.toLowerCase() === "normal") return "Unranked";
   return label;
 };
+
+/**
+ * Bid score, or null when nothing has been scored yet. The API sends score 0
+ * both for "scored 0" and "never scored", so use the evaluation's
+ * completedScorings count (from /evaluators summary) to tell them apart.
+ * An unknown count (summary not loaded) does not hide a real score.
+ */
+export const getBidScore = (
+  score: number | null | undefined,
+  completedScorings: number | null | undefined
+): number | null => {
+  if (score == null || completedScorings === 0) return null;
+  return score;
+};

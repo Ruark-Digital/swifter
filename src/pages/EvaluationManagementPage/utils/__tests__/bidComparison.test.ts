@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBidTotal, getBidRankLabel } from "../bidComparison";
+import { formatBidTotal, getBidRankLabel, getBidScore } from "../bidComparison";
 import type { BidComparisonItem } from "../../hooks/useEvaluationDetailApi";
 
 const item = (over: Partial<BidComparisonItem>): BidComparisonItem => ({
@@ -42,5 +42,17 @@ describe("getBidRankLabel (S1-FE-16)", () => {
   });
   it("keeps meaningful price-band labels", () => {
     expect(getBidRankLabel("Lowest Price")).toBe("Lowest Price");
+  });
+});
+
+describe("getBidScore", () => {
+  it("is null (Not scored) when no scorings were submitted, even if the API sends 0", () => {
+    expect(getBidScore(0, 0)).toBeNull();
+    expect(getBidScore(null, 3)).toBeNull();
+  });
+  it("keeps a real score, including 0, once scorings exist", () => {
+    expect(getBidScore(0, 2)).toBe(0);
+    expect(getBidScore(40.5, 2)).toBe(40.5);
+    expect(getBidScore(12, undefined)).toBe(12);
   });
 });

@@ -27,7 +27,11 @@ import { DataTable } from "@/components/layouts/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { useIsFutureTime } from "@/hooks/useIsFutureTime";
-import { formatBidTotal, getBidRankLabel } from "./utils/bidComparison";
+import {
+  formatBidTotal,
+  getBidRankLabel,
+  getBidScore,
+} from "./utils/bidComparison";
 import { useMutation } from "@tanstack/react-query";
 import { getRequest } from "@/lib/axiosInstance";
 import EvaluationScorecardSheet from "./components/EvaluationScorecardSheet";
@@ -76,7 +80,7 @@ type BidComparison = {
   totalPrice: number | null;
   totalDisplay: string;
   submissionDate: string;
-  score: number;
+  score: number | null; // null = not scored yet
   rank: string;
   currency: string;
 };
@@ -462,6 +466,10 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
       vendorsSubmitted: `${doc.vendor}/${doc.vendorCount}`,
     }));
   }, [evaluation?.requiredDocuments]);
+  // Evaluation-wide count of submitted scorings; 0 means no bid is scored yet.
+  const completedScorings =
+    evaluatorsResponse?.data?.data?.evaluation?.summary?.completedScorings;
+
   const { data: bidComparisonData, isLoading: isBidComparisonLoading } =
     useEvaluationBidComparison(id);
 
@@ -482,12 +490,12 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
               evaluation?.timezone
             )
           : "N/A",
-        score: item.score || 0,
+        score: getBidScore(item.score, completedScorings),
         rank: getBidRankLabel(item.rank),
         currency: item.currency || item.companyCurrency || "USD",
       })
     );
-  }, [bidComparisonData, evaluation?.timezone]);
+  }, [bidComparisonData, evaluation?.timezone, completedScorings]);
 
   // Loading state
   if (evaluationLoading) {
@@ -702,7 +710,9 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
       header: "Score",
       cell: ({ row }) => (
         <span className="font-medium">
-          {Number(row.original.score).toFixed(0)}%
+          {row.original.score == null
+            ? "Not scored"
+            : `${Number(row.original.score).toFixed(0)}%`}
         </span>
       ),
     },
@@ -725,7 +735,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
             proposalId={proposalId}
             vendorName={vendorName}
             submissionDate={row.original.submissionDate}
-            evaluationScore={row.original.score?.toString()}
+            evaluationScore={row.original.score}
             rank={row.original.rank}
           />
         );

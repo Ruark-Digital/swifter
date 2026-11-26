@@ -55,6 +55,22 @@ export type AssignedEvaluationsListResponse = ApiResponse<{
   total: number;
 }>["data"];
 
+/**
+ * Retry server/network failures (up to 3 times, the react-query default) but
+ * not 4xx: a 404 such as "Evaluator not found" will not change on retry.
+ */
+export const retryUnlessClientError = (
+  failureCount: number,
+  error: unknown
+): boolean => {
+  const status = (error as { response?: { status?: number } })?.response
+    ?.status;
+  if (typeof status === "number" && status >= 400 && status < 500) {
+    return false;
+  }
+  return failureCount < 3;
+};
+
 // API Hooks
 export const useEvaluationDashboard = () => {
   return useQuery<EvaluationDashboardStats>({
@@ -127,7 +143,7 @@ export const useAssignedEvaluationsList = (params?: {
   page?: number;
   limit?: number;
   name?: string;
-}, userId?: string) => {
+}, userId?: string, enabled = true) => {
   const searchParams = new URLSearchParams();
   if (params?.status) searchParams.append("status", params.status);
   if (params?.category) searchParams.append("category", params.category);
@@ -146,6 +162,8 @@ export const useAssignedEvaluationsList = (params?: {
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
+    enabled,
+    retry: retryUnlessClientError,
   });
 };
 
@@ -156,7 +174,7 @@ export const useMyEvaluationsList = (params?: {
   category?: string;
   date?: string;
   name?: string;
-}, userId?: string) => {
+}, userId?: string, enabled = true) => {
   return useQuery<EvaluationsListResponse>({
     queryKey: ["my-evaluations-list", params, userId],
     queryFn: async () => {
@@ -173,6 +191,8 @@ export const useMyEvaluationsList = (params?: {
       });
       return response.data;
     },
+    enabled,
+    retry: retryUnlessClientError,
   });
 };
 
