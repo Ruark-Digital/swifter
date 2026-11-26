@@ -57,3 +57,12 @@ export const getBidRankBand = (
     item.rankLabel ?? (typeof item.rank === "string" ? item.rank : null);
   return band && band.toLowerCase() !== "normal" ? band : null;
 };
+
+/**
+ * Rank badge text: "1 · Lowest Price" when the API gives a band, the plain
+ * number when it does not, and the label alone for legacy label-only ranks.
+ */
+export const formatBidRankText = (rank: string, band: string | null): string => {
+  if (!band || rank === "Unranked" || rank === band) return rank;
+  return `${rank} · ${band}`;
+};

@@ -21,12 +21,27 @@ export const awardErrorMessage = (
 };
 
 /**
- * "Average Score" text. The API's averageScore is a 0-100 percentage of the
- * assessed weight, so 0 is a real score; only a missing value hides it.
+ * Score text in the page's "x%" format. Scores are 0-100, so 0 is a real
+ * score; only a missing value returns null.
  */
 export const formatAverageScore = (
   averageScore: number | null | undefined
 ): string | null =>
   typeof averageScore === "number" && Number.isFinite(averageScore)
-    ? `${averageScore}/100`
+    ? `${averageScore.toFixed(0)}%`
     : null;
+
+/**
+ * Whether any evaluator has scored this vendor, from the per-vendor
+ * evaluator-score response: an evaluator with no weighted scorings for the
+ * vendor is "pending". A submitted score of 0 counts as scored.
+ * Returns null while the data is unavailable (unknown, so do not warn).
+ */
+export const hasEvaluatorScorings = (
+  scores: { evaluators?: { status?: string | null }[] } | null | undefined
+): boolean | null => {
+  if (!scores || !Array.isArray(scores.evaluators)) return null;
+  return scores.evaluators.some(
+    (e) => e.status === "completed" || e.status === "in progress"
+  );
+};

@@ -28,6 +28,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { useIsFutureTime } from "@/hooks/useIsFutureTime";
 import {
+  formatBidRankText,
   formatBidTotal,
   getBidRankBand,
   getBidRankLabel,
@@ -141,11 +142,8 @@ const RankBadge = ({ rank, band }: { rank: string; band: string | null }) => {
   };
 
   return (
-    <Badge
-      className={`${getRankColor(band ?? rank)} border`}
-      title={band ?? undefined}
-    >
-      {rank}
+    <Badge className={`${getRankColor(band ?? rank)} border`}>
+      {formatBidRankText(rank, band)}
     </Badge>
   );
 };
@@ -746,7 +744,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
             vendorName={vendorName}
             submissionDate={row.original.submissionDate}
             evaluationScore={row.original.score}
-            rank={row.original.rank}
+            rank={formatBidRankText(row.original.rank, row.original.rankBand)}
           />
         );
       },

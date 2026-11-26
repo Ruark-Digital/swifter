@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatBidRankText,
   formatBidTotal,
   getBidRankBand,
   getBidRankLabel,
@@ -88,5 +89,19 @@ describe("bid comparison with the dense numeric rank API (42230062)", () => {
 
   it("formats the total in the row currency", () => {
     expect(formatBidTotal(row)).toBe("CA$700.00");
+  });
+});
+
+describe("rank badge text", () => {
+  it('shows "1 · Lowest Price" when the API gives a band', () => {
+    expect(formatBidRankText("1", "Lowest Price")).toBe("1 · Lowest Price");
+  });
+  it("shows the plain number without a band, and Unranked without a rank", () => {
+    expect(formatBidRankText("2", null)).toBe("2");
+    expect(formatBidRankText("Unranked", null)).toBe("Unranked");
+    expect(formatBidRankText("Unranked", "Lowest Price")).toBe("Unranked");
+  });
+  it("does not repeat a legacy label-only rank", () => {
+    expect(formatBidRankText("Highest Price", "Highest Price")).toBe("Highest Price");
   });
 });
