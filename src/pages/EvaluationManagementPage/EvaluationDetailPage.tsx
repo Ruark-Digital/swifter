@@ -1513,6 +1513,9 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
               }}
               classNames={{
                 container: "bg-white dark:bg-slate-950 rounded-xl px-3",
+                // DataTable defaults to min-w-max (no wrapping), which made
+                // this table scroll sideways at 1280px and cut off Actions.
+                table: "min-w-0",
               }}
             />
           </div>
