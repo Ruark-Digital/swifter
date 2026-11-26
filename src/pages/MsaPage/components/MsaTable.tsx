@@ -27,7 +27,7 @@ import {
   isEditableStatus,
   availableLifecycleActions,
 } from "@/pages/ContractManagementPage/components/contractLifecycle";
-import { formatContractDateTime, formatInTz } from "@/lib/zonedDate";
+import { formatListDate } from "@/lib/zonedDate";
 
 export type MsaRow = {
   id: string;
@@ -262,18 +262,18 @@ const columns: ColumnDef<MsaRow>[] = [
       <div className="text-xs text-slate-500 dark:text-slate-400">
         {row.original.published ? (
           <div>
-            Published: {formatInTz(row.original.published, row.original.timezone, "dd MMM yyyy")}
+            Published: {formatListDate(row.original.published, row.original.timezone, undefined, { kind: "instant", fallbackTz: "UTC" })}
           </div>
         ) : (
           row.original.createdAt && (
             <div>
-              Created: {formatInTz(row.original.createdAt, row.original.timezone, "dd MMM yyyy")}
+              Created: {formatListDate(row.original.createdAt, row.original.timezone, undefined, { kind: "instant", fallbackTz: "UTC" })}
             </div>
           )
         )}
         {row.original.endDate && (
           <div>
-            End Date: {formatContractDateTime(row.original.endDate, row.original.timezone, row.original.published, { pattern: "dd MMM yyyy" })}
+            End Date: {formatListDate(row.original.endDate, row.original.timezone, row.original.published, { fallbackTz: "UTC" })}
           </div>
         )}
       </div>

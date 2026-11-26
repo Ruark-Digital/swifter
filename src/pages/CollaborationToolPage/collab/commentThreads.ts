@@ -3,13 +3,15 @@ import type { FileCommentRich } from "./useFileComments";
 /**
  * Comment threads over an append-only store.
  *
- * The backend `/contract/file-comment/{fileId}` offers only GET and POST (no
- * PATCH / DELETE, no parent or resolved fields; the body is strict). So threading
- * is a convention carried inside the encoded `text` field:
+ * The backend `/contract/file-comment/{fileId}` offers GET, POST and PATCH
+ * `/{commentId}` (edit in place) — no DELETE, no parent or resolved fields; the
+ * body is strict. So threading is a convention carried inside the encoded
+ * `text` field:
  *   - a reply is an ordinary comment with `replyTo` = the root comment id;
- *   - resolve / reopen / delete / edit are marker comments (`action` + `target`) that
+ *   - resolve / reopen / delete are marker comments (`action` + `target`) that
  *     are never shown, only folded into the thread state below.
- * An edit marker carries the new text as its content. Delete and edit markers
+ * Edits now use PATCH; edit markers written before that are still folded in
+ * (the marker carries the new text as its content). Delete and edit markers
  * are honoured only when their author wrote the target comment.
  * This is a display-level rule: the data stays on the server until the backend
  * grows real endpoints.
@@ -45,7 +47,8 @@ export const buildCommentThreads = (all: FileCommentRich[]): CommentThread[] => 
     if (m.action === "delete") {
       if (m.author === target.author) deleted.add(target.id);
     } else if (m.action === "edit") {
-      if (m.author === target.author && m.content.trim()) {
+      // A PATCH edit (stored `edited`) is newer than any legacy marker.
+      if (!target.edited && m.author === target.author && m.content.trim()) {
         edited.set(target.id, m.content);
       }
     } else {
