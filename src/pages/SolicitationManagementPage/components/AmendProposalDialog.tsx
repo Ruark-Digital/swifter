@@ -24,6 +24,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRequest, putRequest } from "@/lib/axiosInstance";
 import { ApiResponse, ApiResponseError } from "@/types";
 import { useToastHandler } from "@/hooks/useToaster";
+import { useUser } from "@/store/authSlice";
+import { resolveProposalCurrency } from "../utils/proposalDetails";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
@@ -133,6 +135,7 @@ const AmendProposalDialog: React.FC<AmendProposalDialogProps> = ({
 }) => {
   const [totalAmount, setTotalAmount] = useState("0.00");
   const toastHandlers = useToastHandler();
+  const user = useUser();
   const queryClient = useQueryClient();
 
   // Initialize form with forge
@@ -164,9 +167,10 @@ const AmendProposalDialog: React.FC<AmendProposalDialogProps> = ({
   const priceAction = priceBreakdownData?.data?.data;
   // Vendor's submitted currency (all items share it) — drives the pricing
   // display instead of a hardcoded USD (QA #214 / price-breakdown currency).
-  const currency =
-    (Array.isArray(priceAction) ? priceAction[0]?.currency : undefined) ||
-    "USD";
+  const currency = resolveProposalCurrency(
+    Array.isArray(priceAction) ? priceAction[0]?.currency : undefined,
+    user?.currency
+  );
 
   // Initialize form with existing data when loaded
   useEffect(() => {

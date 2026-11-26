@@ -7,6 +7,8 @@ import { ChevronLeft, Download, Printer } from "lucide-react";
 import { DataTable } from "@/components/layouts/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { useToastHandler } from "@/hooks/useToaster";
+import { useUser } from "@/store/authSlice";
+import { resolveProposalCurrency } from "@/pages/SolicitationManagementPage/utils/proposalDetails";
 
 // ProposalPriceAction interface based on API schema
 interface ProposalPriceAction {
@@ -50,6 +52,7 @@ export const ProposalPriceBreakdownSheet = ({
 }: ProposalPriceBreakdownSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const toastHandlers = useToastHandler();
+  const user = useUser();
 
   const {
     data: priceBreakdownData,
@@ -122,7 +125,10 @@ export const ProposalPriceBreakdownSheet = ({
     : [];
   // All items in a proposal share the vendor's submitted currency; read it from
   // the BE response (falls back to USD if a legacy payload omits it).
-  const currency = priceBreakdownItems[0]?.currency || "USD";
+  const currency = resolveProposalCurrency(
+    priceBreakdownItems[0]?.currency,
+    user?.currency
+  );
   const totalAmount = priceBreakdownItems.reduce(
     (sum, item) => sum + (item.subtotal || 0),
     0

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatBidTotal, getBidRankLabel, getBidScore } from "../bidComparison";
+import {
+  formatBidTotal,
+  getBidRankBand,
+  getBidRankLabel,
+  getBidScore,
+} from "../bidComparison";
 import type { BidComparisonItem } from "../../hooks/useEvaluationDetailApi";
 
 const item = (over: Partial<BidComparisonItem>): BidComparisonItem => ({
@@ -54,5 +59,34 @@ describe("getBidScore", () => {
     expect(getBidScore(0, 2)).toBe(0);
     expect(getBidScore(40.5, 2)).toBe(40.5);
     expect(getBidScore(12, undefined)).toBe(12);
+  });
+});
+
+describe("bid comparison with the dense numeric rank API (42230062)", () => {
+  const row = item({
+    total: 700,
+    currency: "CAD",
+    rate: 1,
+    companyCurrency: "CAD",
+    rank: 1,
+    rankLabel: "Lowest Price",
+  });
+
+  it("shows the numeric rank and colours it by rankLabel", () => {
+    expect(getBidRankLabel(row.rank)).toBe("1");
+    expect(getBidRankBand(row)).toBe("Lowest Price");
+  });
+
+  it("is Unranked only when there is no real rank", () => {
+    expect(getBidRankLabel(null)).toBe("Unranked");
+    expect(getBidRankLabel(0)).toBe("Unranked");
+    expect(getBidRankBand(item({ rank: null, rankLabel: null }))).toBeNull();
+    // Older API builds sent the band in `rank`; "Normal" is not a band.
+    expect(getBidRankBand(item({ rank: "Highest Price" }))).toBe("Highest Price");
+    expect(getBidRankBand(item({ rank: "Normal" }))).toBeNull();
+  });
+
+  it("formats the total in the row currency", () => {
+    expect(formatBidTotal(row)).toBe("CA$700.00");
   });
 });

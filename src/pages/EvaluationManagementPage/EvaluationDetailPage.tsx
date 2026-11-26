@@ -29,6 +29,7 @@ import { useMemo, useState } from "react";
 import { useIsFutureTime } from "@/hooks/useIsFutureTime";
 import {
   formatBidTotal,
+  getBidRankBand,
   getBidRankLabel,
   getBidScore,
 } from "./utils/bidComparison";
@@ -82,6 +83,7 @@ type BidComparison = {
   submissionDate: string;
   score: number | null; // null = not scored yet
   rank: string;
+  rankBand: string | null; // "Lowest Price" etc., colours the rank badge
   currency: string;
 };
 
@@ -122,7 +124,7 @@ const EvaluationGroupStatusBadge = ({ status }: { status: string }) => {
 };
 
 // Rank badge component for bid comparison. The API sends a price-band label.
-const RankBadge = ({ rank }: { rank: string }) => {
+const RankBadge = ({ rank, band }: { rank: string; band: string | null }) => {
   const getRankColor = (label: string) => {
     switch (label) {
       case "Lowest Price":
@@ -138,7 +140,14 @@ const RankBadge = ({ rank }: { rank: string }) => {
     }
   };
 
-  return <Badge className={`${getRankColor(rank)} border`}>{rank}</Badge>;
+  return (
+    <Badge
+      className={`${getRankColor(band ?? rank)} border`}
+      title={band ?? undefined}
+    >
+      {rank}
+    </Badge>
+  );
 };
 
 const EvaluationDetailPage: React.FC = () => {
@@ -492,6 +501,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
           : "N/A",
         score: getBidScore(item.score, completedScorings),
         rank: getBidRankLabel(item.rank),
+        rankBand: getBidRankBand(item),
         currency: item.currency || item.companyCurrency || "USD",
       })
     );
@@ -720,7 +730,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
       accessorKey: "rank",
       header: "Rank",
       cell: ({ row }) => (
-        <RankBadge rank={row.original.rank} />
+        <RankBadge rank={row.original.rank} band={row.original.rankBand} />
       ),
     },
     {

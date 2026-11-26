@@ -6,6 +6,8 @@ import { getRequest } from "@/lib/axiosInstance";
 import { ProposalPriceBreakdownSheet } from "../ProposalPriceBreakdownSheet";
 
 vi.mock("@/lib/axiosInstance", () => ({ getRequest: vi.fn() }));
+// The signed-in user's company currency (set at login from Company.currency).
+vi.mock("@/store/authSlice", () => ({ useUser: () => ({ currency: "CAD" }) }));
 vi.mock("@/hooks/useToaster", () => ({
   useToastHandler: () => ({ success: vi.fn(), error: vi.fn() }),
 }));
@@ -86,5 +88,26 @@ describe("ProposalPriceBreakdownSheet", () => {
     }
     // Submitted by, Submission Date and Rank fall back to an honest empty value.
     expect(screen.getAllByText("—").length).toBe(3);
+  });
+
+  it("falls back to the company currency, not USD, when items omit it", async () => {
+    vi.mocked(getRequest).mockResolvedValue({
+      data: {
+        message: "ok",
+        data: [
+          {
+            component: "Desks",
+            quantity: 50,
+            unitOfMeasurement: "each",
+            unitPrice: 12,
+            subtotal: 600,
+            subItems: [],
+          },
+        ],
+      },
+    } as never);
+    renderSheet({});
+    expect(await screen.findByText("CA$12.00")).toBeInTheDocument();
+    expect(screen.queryByText("$12.00")).not.toBeInTheDocument();
   });
 });
