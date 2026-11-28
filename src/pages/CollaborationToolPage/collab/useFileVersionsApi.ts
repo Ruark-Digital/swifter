@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRequest, postRequest } from "@/lib/axiosInstance";
+import { parseBlobErrorBody } from "@/lib/apiErrorMessage";
 import type { Version, VersionKind } from "../components/VersionHistoryModal";
 
 // Backend version row returned by GET /file/versions/{docName}. Swagger
@@ -17,6 +18,8 @@ type BeFileVersion = {
   restorable?: boolean;
   restorePath?: string;
   updatedBy?: string;
+  /** The author's name, resolved by the BE from `updatedBy` (null if unknown). */
+  updatedByName?: string | null;
   createdAt: string;
 };
 
@@ -58,7 +61,7 @@ export const readableAuthor = (raw: string, authorNames: Record<string, string>)
   return name.includes("@") ? nameFromEmail(name) : name;
 };
 
-const toUiVersion = (
+export const toUiVersion = (
   v: BeFileVersion,
   authorNames: Record<string, string> = {},
 ): Version => ({
@@ -66,9 +69,11 @@ const toUiVersion = (
   // so the same record keys consistently across refetches.
   id: v.versionId || v.id || `${v.createdAt}`,
   timestamp: v.createdAt,
-  // BE only returns the updater's ObjectId (no name in this response). Resolve
-  // it against the contract's people when we know them; otherwise a placeholder.
-  author: v.updatedBy ? readableAuthor(v.updatedBy, authorNames) : "Unknown User",
+  // The BE resolves the author's name (`updatedByName`). Older rows without it
+  // fall back to resolving the updater id against the contract's people.
+  author:
+    v.updatedByName?.trim() ||
+    (v.updatedBy ? readableAuthor(v.updatedBy, authorNames) : "Unknown User"),
   label: labelFromVersion(v),
   kind: kindFromSource(v.source, v.snapshotKind),
   source: "be",
@@ -128,33 +133,49 @@ const parseFilenameFromDisposition = (disposition: string | undefined): string |
   return match ? decodeURIComponent(match[1]) : null;
 };
 
+const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/** The download name, always with a `.docx` extension. */
+export const docxFileName = (
+  disposition: string | undefined,
+  docName: string,
+): string => {
+  const name = parseFilenameFromDisposition(disposition) || docName;
+  return /\.docx$/i.test(name) ? name : `${name.replace(/\.[a-z0-9]+$/i, "")}.docx`;
+};
+
 /**
- * Downloads the latest collab snapshot as a binary .yjs file.
- * Swagger: GET /collab-export/{docName}/download (application/octet-stream)
- *
- * Triggers a browser download via a temporary object URL — the response
- * is opaque binary, so there's no JSON to inspect.
+ * Downloads the latest stored version of a collab document as a Word file.
+ * GET /contract-export/{docName}/download returns the .docx (the swagger block
+ * is titled /collab-export, but the router is mounted at /contract-export).
  */
 export function useDownloadLatestCollab() {
   return useMutation<void, unknown, { docName: string }>({
     mutationKey: ["collab-export-download"],
     mutationFn: async ({ docName }) => {
       if (!docName) throw new Error("docName required");
-      const res = await getRequest({
-        url: `/contract/collab-export/${encodeURIComponent(docName)}/download`,
-        config: { responseType: "blob" },
-      });
+      let res;
+      try {
+        res = await getRequest({
+          url: `/contract/contract-export/${encodeURIComponent(docName)}/download`,
+          config: { responseType: "blob" },
+        });
+      } catch (error) {
+        await parseBlobErrorBody(error);
+        throw error;
+      }
 
-      const blob = new Blob([res.data], { type: "application/octet-stream" });
+      const blob = new Blob([res.data], { type: DOCX_MIME });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download =
-        parseFilenameFromDisposition(
-          (res.headers as Record<string, string> | undefined)?.[
-            "content-disposition"
-          ],
-        ) || `${docName}.yjs`;
+      link.download = docxFileName(
+        (res.headers as Record<string, string> | undefined)?.[
+          "content-disposition"
+        ],
+        docName,
+      );
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
