@@ -16,6 +16,7 @@ import {
 } from "./collab/useContractMentionables";
 import {
   useAddFileComment,
+  useEditFileComment,
   useFileComments,
   type FileCommentRich,
 } from "./collab/useFileComments";
@@ -32,9 +33,11 @@ import {
   useRestoreVersion,
 } from "./collab/useFileVersionsApi";
 import { getRequest } from "@/lib/axiosInstance";
+import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import {
   enrichWithLive,
   mergeRegenerated,
+  persistedRedline,
   planRegenerate,
   stalePendingIds,
 } from "./collab/redlineItems";
@@ -307,6 +310,7 @@ const CollaborationToolPage: React.FC = () => {
   // back to localStorage so the tool still works for ad-hoc/legacy use.
   const fileCommentsQuery = useFileComments(fileId || undefined);
   const addFileComment = useAddFileComment(fileId || undefined);
+  const editFileComment = useEditFileComment(fileId || undefined);
 
   useEffect(() => {
     if (!commentsStorageKey) {
@@ -396,10 +400,28 @@ const CollaborationToolPage: React.FC = () => {
       postThreadComment({ action: resolve ? "resolve" : "reopen", target: rootId }),
     [postThreadComment],
   );
+  // Edits go to PATCH /file-comment/{fileId}/{commentId}. The backend has no
+  // DELETE route for file comments, so delete stays a marker comment.
   const handleEditComment = useCallback(
-    (commentId: string, text: string) =>
-      postThreadComment({ action: "edit", target: commentId }, text),
-    [postThreadComment],
+    (commentId: string, text: string) => {
+      const comment = fileCommentsQuery.data?.find((c) => c.id === commentId);
+      if (!comment) return;
+      editFileComment.mutate(
+        { comment, text },
+        {
+          onError: (error) =>
+            toast({
+              title: "Could not save",
+              description: apiErrorMessage(
+                error,
+                "Your edit to the comment was not saved. Try again.",
+              ),
+              variant: "destructive",
+            }),
+        },
+      );
+    },
+    [editFileComment, fileCommentsQuery.data, toast],
   );
   const handleDeleteComment = useCallback(
     (commentId: string) => postThreadComment({ action: "delete", target: commentId }),
@@ -474,7 +496,7 @@ const CollaborationToolPage: React.FC = () => {
   }, [collabDoc, contractId, fileId, fileName, presenceActive, token, wsUrlParam]);
 
   // Server-stored version history (GET /file/versions/{docName}) and
-  // latest-snapshot download (GET /collab-export/{docName}/download).
+  // latest-version .docx download (GET /contract-export/{docName}/download).
   // The fallback room id "collab:editor" is excluded so we don't pin a
   // shared global key on the BE when no real document is loaded.
   //
@@ -547,9 +569,10 @@ const CollaborationToolPage: React.FC = () => {
       { docName },
       {
         onError: (err) => {
-          const message =
-            err instanceof Error ? err.message : "Could not download snapshot.";
-          toastHandler.error("Download failed", message);
+          toastHandler.error(
+            "Download failed",
+            apiErrorMessage(err, "Could not download the contract."),
+          );
         },
       },
     );
@@ -708,9 +731,10 @@ const CollaborationToolPage: React.FC = () => {
               );
             },
             onError: (err) => {
-              const message =
-                err instanceof Error ? err.message : "Could not restore version.";
-              toastHandler.error("Restore failed", message);
+              toastHandler.error(
+                "Restore failed",
+                apiErrorMessage(err, "Could not restore version."),
+              );
             },
             onSettled: () => setRestoringVersionId(null),
           },
@@ -797,11 +821,9 @@ const CollaborationToolPage: React.FC = () => {
 
     const persisted = persistedQuery.data;
     if (persisted && persisted.suggestions.length > 0) {
-      // #189: the persisted GET payload has no `kind`, so recover the real
-      // insertion/deletion classification from the live editor redlines
-      // (keyed by redlineId) instead of labelling every suggestion an
-      // insertion. Falls back to "insertion" only when the redline mark is
-      // no longer present in the document.
+      // #189: prefer the live editor redline's kind (keyed by redlineId); when
+      // the mark is gone, use the kind and replacement parts the BE stored
+      // with the suggestion, and "insertion" only if neither is known.
       const liveById = new Map(
         (editorAdapterRef.current?.extractRedlines() ?? []).map(
           (r) => [r.redlineId, r] as const,
@@ -809,14 +831,9 @@ const CollaborationToolPage: React.FC = () => {
       );
       setAiItems(
         persisted.suggestions.map((s) => ({
-          redline: {
-            redlineId: s.redlineId,
-            kind: liveById.get(s.redlineId)?.kind ?? ("insertion" as const),
-            text: s.sourceText ?? "",
-            // A replacement keeps its removed/inserted parts for Original / New.
-            deletedText: liveById.get(s.redlineId)?.deletedText,
-            insertedText: liveById.get(s.redlineId)?.insertedText,
-          },
+          // A replacement keeps its removed/inserted parts for Original / New:
+          // from the live mark, else from the BE's stored fields.
+          redline: persistedRedline(s, liveById.get(s.redlineId)),
           suggestion: s,
           state: resolutionToState(s.resolution?.action),
           resolvedByHolder: getRedlineResolvedHolder(s.resolution),
@@ -873,13 +890,7 @@ const CollaborationToolPage: React.FC = () => {
       const added: AiItem[] = persisted
         .filter((s) => !known.has(s.redlineId))
         .map((s) => ({
-          redline: {
-            redlineId: s.redlineId,
-            kind: live.get(s.redlineId)?.kind ?? ("insertion" as const),
-            text: s.sourceText ?? "",
-            deletedText: live.get(s.redlineId)?.deletedText,
-            insertedText: live.get(s.redlineId)?.insertedText,
-          },
+          redline: persistedRedline(s, live.get(s.redlineId)),
           suggestion: s,
           state: resolutionToState(s.resolution?.action),
           resolvedByHolder: getRedlineResolvedHolder(s.resolution),
@@ -1562,7 +1573,7 @@ const CollaborationToolPage: React.FC = () => {
                 disabled={downloadLatestMutation.isPending}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 aria-label="Download latest version"
-                title="Download the latest saved snapshot as a .yjs file"
+                title="Download the latest saved version as a Word (.docx) file"
               >
                 {downloadLatestMutation.isPending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

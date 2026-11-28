@@ -12,6 +12,42 @@ type ItemLike = {
 };
 
 /**
+ * The card redline for a persisted suggestion. The live editor mark wins; when
+ * it is gone (the change was applied, or the page reloaded after acceptance)
+ * the BE's stored kind and replacement parts are used, so an applied
+ * replacement still reads "Remote → Hybrid" instead of "INSERTION, Original:
+ * Hybrid".
+ */
+export const persistedRedline = (
+  s: {
+    redlineId: string;
+    sourceText?: string;
+    kind?: RedlineSpan["kind"];
+    deletedText?: string;
+    insertedText?: string;
+  },
+  live?: RedlineSpan,
+): RedlineSpan => {
+  const liveParts = Boolean(live?.deletedText && live?.insertedText);
+  const serverParts = Boolean(s.deletedText && s.insertedText);
+  return {
+    redlineId: s.redlineId,
+    kind: live?.kind ?? s.kind ?? "insertion",
+    text: s.sourceText ?? "",
+    deletedText: liveParts
+      ? live?.deletedText
+      : serverParts
+        ? s.deletedText
+        : undefined,
+    insertedText: liveParts
+      ? live?.insertedText
+      : serverParts
+        ? s.insertedText
+        : undefined,
+  };
+};
+
+/**
  * Copy the live editor's kind and replacement parts onto cards that lack them.
  * Cards rehydrated from the persisted list carry only `sourceText` (a replacement
  * reads "ProfilePrincipal"); the editor knows the real deleted / inserted text,

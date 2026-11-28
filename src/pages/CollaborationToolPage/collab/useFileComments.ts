@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRequest, postRequest } from "@/lib/axiosInstance";
+import { getRequest, patchRequest, postRequest } from "@/lib/axiosInstance";
 import type { Mentionable } from "./useContractMentionables";
 
 /**
@@ -23,7 +23,8 @@ export type FileCommentRich = {
   replyTo?: string | null;
   /** Marker comments: resolve / reopen a thread, or delete one comment. */
   action?: "resolve" | "reopen" | "delete" | "edit";
-  /** Set client-side when an edit marker replaced the text. */
+  /** True once the text was changed (PATCH sets it in the stored metadata;
+   *  a legacy edit marker sets it client-side). */
   edited?: boolean;
   /** The comment a marker applies to. */
   target?: string | null;
@@ -100,7 +101,12 @@ export const anchorCommentIdFromLocation = (
 const SENTINEL_KEY = "__ct__";
 
 const encodeRichToWire = (rich: FileCommentRich): FileCommentWire => {
-  const meta: Record<string, unknown> = { [SENTINEL_KEY]: 1, id: rich.id };
+  // Keep the client id once the server assigned `_id`, so replies and markers
+  // that point at it still resolve after an edit rewrites the text.
+  const meta: Record<string, unknown> = {
+    [SENTINEL_KEY]: 1,
+    id: rich.clientId ?? rich.id,
+  };
   if (rich.redlineId) meta.redlineId = rich.redlineId;
   if (rich.redlineKind) meta.redlineKind = rich.redlineKind;
   if (rich.anchorCommentId) meta.anchorCommentId = rich.anchorCommentId;
@@ -110,6 +116,7 @@ const encodeRichToWire = (rich: FileCommentRich): FileCommentWire => {
     meta.action = rich.action;
     meta.target = rich.target;
   }
+  if (rich.edited) meta.edited = 1;
   meta.content = rich.content;
   return {
     author: rich.author,
@@ -171,6 +178,8 @@ export const decodeWireToRich = (
           ? parsed.action
           : undefined,
       target: typeof parsed.target === "string" ? parsed.target : null,
+      edited: parsed.edited === 1 ? true : undefined,
+      wallClock: base.wallClock,
     };
   } catch {
     return base;
@@ -238,6 +247,39 @@ export function useAddFileComment(fileId: string | undefined) {
       qc.setQueryData<FileCommentRich[] | undefined>(
         ["file-comments", fileId],
         (prev) => (prev ? [rich, ...prev] : [rich]),
+      );
+      qc.invalidateQueries({ queryKey: ["file-comments", fileId] });
+    },
+  });
+}
+
+/**
+ * Edits one stored comment in place.
+ * Swagger: PATCH /file-comment/{fileId}/{commentId} body { text }
+ * The new text is written with the same metadata (thread, redline, mentions)
+ * plus `edited`, so the "edited" marker survives a reload.
+ */
+export function useEditFileComment(fileId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation<
+    FileCommentRich,
+    unknown,
+    { comment: FileCommentRich; text: string }
+  >({
+    mutationKey: ["file-comments-edit", fileId],
+    mutationFn: async ({ comment, text }) => {
+      if (!fileId) throw new Error("fileId required");
+      const next: FileCommentRich = { ...comment, content: text, edited: true };
+      await patchRequest({
+        url: `/contract/file-comment/${fileId}/${comment.id}`,
+        payload: { text: encodeRichToWire(next).text },
+      });
+      return next;
+    },
+    onSuccess: (next) => {
+      qc.setQueryData<FileCommentRich[] | undefined>(
+        ["file-comments", fileId],
+        (prev) => prev?.map((c) => (c.id === next.id ? next : c)),
       );
       qc.invalidateQueries({ queryKey: ["file-comments", fileId] });
     },

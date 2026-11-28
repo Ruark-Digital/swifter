@@ -39,6 +39,11 @@ export type AiRedlineSuggestion = {
   redlineId: string;
   /** Original document text associated with a persisted redline suggestion. */
   sourceText?: string;
+  /** Persisted redline kind and replacement parts (empty when not a
+   *  replacement), so a reload can redraw the change without the live mark. */
+  kind?: "insertion" | "deletion";
+  deletedText?: string;
+  insertedText?: string;
   /** Full paragraph analysis of what the redline changes and why it matters. */
   assessment: string;
   /** Free-text recommendation summary (e.g. "This change should not be
@@ -168,11 +173,13 @@ const chunkRedlines = (redlines: RedlineSpan[], size: number): RedlineSpan[][] =
  */
 export const withDocumentPositions = (redlines: RedlineSpan[]): RedlineSpan[] =>
   redlines.map((span, index) => {
-    // deletedText/insertedText are display-only (replacement cards); the BE
-    // request keeps its original span shape.
+    // deletedText/insertedText go only with a replacement (both parts set); the
+    // BE stores them for the persisted list.
     const r = { ...span };
-    delete r.deletedText;
-    delete r.insertedText;
+    if (!(r.deletedText && r.insertedText)) {
+      delete r.deletedText;
+      delete r.insertedText;
+    }
     return { ...r, documentPosition: r.documentPosition ?? index };
   });
 
@@ -588,6 +595,13 @@ export const deriveLocalAddressed = (
 /** A user-facing message for a failed AI request, never a raw axios string. */
 export const friendlyAiError = (error: unknown): string | undefined => {
   if (!error) return undefined;
+  // The BE maps AI provider failures to readable 502/503 messages (out of
+  // credits, rate limited, unavailable…) and bad input to 422 field messages:
+  // show those as sent.
+  const serverMessage = (
+    error as { response?: { data?: { message?: unknown } } }
+  )?.response?.data?.message;
+  if (typeof serverMessage === "string" && serverMessage.trim()) return serverMessage;
   const status = (error as { response?: { status?: number } })?.response?.status;
   const message = error instanceof Error ? error.message : "";
   if (
@@ -597,10 +611,6 @@ export const friendlyAiError = (error: unknown): string | undefined => {
   ) {
     return "The AI service is unavailable right now. The tracked changes in your document are still listed; try again in a moment.";
   }
-  const serverMessage = (
-    error as { response?: { data?: { message?: unknown } } }
-  )?.response?.data?.message;
-  if (typeof serverMessage === "string" && serverMessage.trim()) return serverMessage;
   return /status code/.test(message) || !message
     ? "Could not get AI suggestions. Please try again."
     : message;
@@ -639,7 +649,7 @@ type PersistedApiBody = {
   };
 };
 
-const parsePersistedBody = (body: PersistedApiBody): PersistedSuggestionsResponse => {
+export const parsePersistedBody = (body: PersistedApiBody): PersistedSuggestionsResponse => {
   const data = body?.data ?? {};
   const rows = Array.isArray(data.suggestions)
     ? data.suggestions
@@ -653,6 +663,16 @@ const parsePersistedBody = (body: PersistedApiBody): PersistedSuggestionsRespons
           redlineId: s.redlineId as string,
           sourceText:
             typeof s.sourceText === "string" ? s.sourceText : undefined,
+          kind:
+            s.kind === "insertion" || s.kind === "deletion" ? s.kind : undefined,
+          deletedText:
+            typeof s.deletedText === "string" && s.deletedText
+              ? s.deletedText
+              : undefined,
+          insertedText:
+            typeof s.insertedText === "string" && s.insertedText
+              ? s.insertedText
+              : undefined,
           assessment: (s.assessment as string) ?? "",
           suggestion: typeof s.suggestion === "string" ? s.suggestion : "",
           acceptability: s.acceptability as AiAcceptability | undefined,

@@ -1,3 +1,4 @@
+import { alreadyDecidedMessage } from "@/lib/apiErrorMessage";
 import React from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -347,7 +348,21 @@ const ContractDetailPage: React.FC = () => {
       setComment("");
     },
     onError: (err: ApiResponseError) => {
-      toastHandler.error("Failed to update contract status", err);
+      const decided = alreadyDecidedMessage(err, "Contract");
+      if (!decided) {
+        toastHandler.error("Failed to update contract status", err);
+      } else {
+        toastHandler.error("Contract already decided", decided);
+        queryClient.invalidateQueries({ queryKey });
+        queryClient.invalidateQueries({
+          queryKey: [
+            approveStatusQueryKey[0],
+            contractsResponse?.data?.data?._id,
+          ],
+        });
+        setApprovalDialogOpen(false);
+        setApprovalAction(null);
+      }
     },
   });
 

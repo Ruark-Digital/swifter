@@ -1,3 +1,4 @@
+import { alreadyDecidedMessage } from "@/lib/apiErrorMessage";
 import React from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -63,7 +64,7 @@ import {
   type LifecycleAction,
 } from "@/pages/ContractManagementPage/components/contractLifecycle";
 import { DateTimeZoneProvider } from "@/hooks/useDateTimeZone";
-import { formatContractDateTime, formatInTz } from "@/lib/zonedDate";
+import { formatContractDateTime, formatInTz, formatListDate } from "@/lib/zonedDate";
 
 type TabKey = MsaTabKey;
 
@@ -479,8 +480,12 @@ const MsaDetailPage: React.FC = () => {
         String(it?.vendor?.name ?? it?.company?.name ?? "-"),
       relationship: relationshipLabel(it?.contractRelationship, it?.project),
       value: formatMoney(it?.contractValue, it?.currency),
-      published: publishedDateOf(it?.status, it?.datePublished) ? formatDate(it.datePublished, it?.timezone) : undefined,
-      endDate: it?.endDate ? formatDateTime(it.endDate, it?.timezone, it?.createdAt, false, "MMMM d, yyyy") : undefined,
+      published: publishedDateOf(it?.status, it?.datePublished)
+        ? formatListDate(it.datePublished, it?.timezone, it?.createdAt, { kind: "instant", pattern: "MMMM d, yyyy" })
+        : undefined,
+      endDate: it?.endDate
+        ? formatListDate(it.endDate, it?.timezone, it?.createdAt, { pattern: "MMMM d, yyyy" })
+        : undefined,
       createdAtRaw: it?.createdAt ?? it?.datePublished,
       status: statusLabel(it?.status),
     }));
@@ -577,7 +582,18 @@ const MsaDetailPage: React.FC = () => {
       setComment("");
     },
     onError: (err: ApiResponseError) => {
-      toastHandler.error("Failed to update MSA status", err);
+      const decided = alreadyDecidedMessage(err, "MSA");
+      if (!decided) {
+        toastHandler.error("Failed to update MSA status", err);
+      } else {
+        toastHandler.error("MSA already decided", decided);
+        queryClient.invalidateQueries({ queryKey });
+        queryClient.invalidateQueries({
+          queryKey: [approveStatusQueryKey[0], msa?._id],
+        });
+        setApprovalDialogOpen(false);
+        setApprovalAction(null);
+      }
     },
   });
 

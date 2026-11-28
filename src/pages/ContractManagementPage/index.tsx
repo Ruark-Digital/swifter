@@ -23,7 +23,7 @@ import VendorContractsTable, {
   VendorContractRow,
 } from "./components/VendorContractsTable";
 import { resolveCurrency } from "@/lib/utils";
-import { formatContractDateTime, formatInTz } from "@/lib/zonedDate";
+import { formatListDate } from "@/lib/zonedDate";
 import { publishedDateOf } from "./components/contractLifecycle";
 
 type ContractApi = {
@@ -449,9 +449,9 @@ export const mapContractsToRows = (contracts?: ContractApi[], profileCurrency?: 
       ownerId: c.creator?._id,
       isOwner: c.owner,
       published: publishedDateOf(c.status, c.datePublished)
-        ? formatInTz(c.datePublished, c.timezone, "dd MMM yyyy")
+        ? formatListDate(c.datePublished, c.timezone, c.createdAt, { kind: "instant" })
         : undefined,
-      endDate: c.endDate ? formatContractDateTime(c.endDate, c.timezone, c.createdAt, { pattern: "dd MMM yyyy" }) : undefined,
+      endDate: c.endDate ? formatListDate(c.endDate, c.timezone, c.createdAt) : undefined,
       createdAtRaw: c.createdAt,
       status: mapStatusToLabel(c.status),
       category: c.category,
@@ -503,9 +503,9 @@ export const mapVendorContractsToRows = (
       contractRelationship: mapContractRelationshipLabel(c.contractRelationship),
       value,
       published: publishedDateOf(c.status, c.datePublished)
-        ? formatInTz(c.datePublished, c.timezone, "dd MMM yyyy")
+        ? formatListDate(c.datePublished, c.timezone, c.createdAt, { kind: "instant" })
         : undefined,
-      endDate: c.endDate ? formatContractDateTime(c.endDate, c.timezone, c.createdAt, { pattern: "dd MMM yyyy" }) : undefined,
+      endDate: c.endDate ? formatListDate(c.endDate, c.timezone, c.createdAt) : undefined,
       status: mapVendorStatusToLabel(c.status),
       isOwner: c.owner,
     };
