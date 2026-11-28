@@ -193,7 +193,8 @@ const transformAssignedEvaluationData = (
 export const EvaluationManagementPage = () => {
   const user = useUser();
   const navigate = useNavigate();
-  const { isProcurement, isEvaluator, isCompanyAdmin } = useUserRole();
+  const { userRole, isProcurement, isEvaluator, isCompanyAdmin } =
+    useUserRole();
   const [searchParams] = useSearchParams();
   const manageEvaluationMutation = useManageEvaluation();
   const { success: successToast, error: errorToast } = useToastHandler();
@@ -318,7 +319,9 @@ export const EvaluationManagementPage = () => {
         status: statusFilter || undefined,
         date: getMyEvaluationsDateParam(),
       },
-      user?._id
+      user?._id,
+      // Same rule as the "My Evaluations" tab below.
+      isProcurement
     );
 
   // Removed useEvaluatorMyEvaluations as it's redundant with useAssignedEvaluationsList
@@ -333,7 +336,9 @@ export const EvaluationManagementPage = () => {
       status: statusFilter || undefined,
       date: getAssignedEvaluationsDateParam(),
     },
-    user?._id
+    user?._id,
+    // Same rule as the "Assigned Evaluation" tab below; wait for the role.
+    !!userRole && !isCompanyAdmin
   );
 
   // Transform API data

@@ -384,7 +384,13 @@ const EditEvaluationDialog = ({
     }
   }, [evaluationData, isSuccess]);
 
+  // Set synchronously so a second click that lands before React re-renders
+  // (and disables the button) cannot send a duplicate PUT.
+  const savingRef = useRef(false);
+
   const onSubmit = async (data: EditEvaluationFormData) => {
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       const payload: UpdateEvaluationPayload = {
         id: evaluationId,
@@ -472,6 +478,8 @@ const EditEvaluationDialog = ({
         "Update Failed",
         err?.response?.data?.message ?? "Failed to update evaluation"
       );
+    } finally {
+      savingRef.current = false;
     }
   };
 
@@ -484,6 +492,8 @@ const EditEvaluationDialog = ({
   };
 
   const handleSaveToDraft = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       const formData = forge.getValues();
       const draftData: Partial<UpdateEvaluationDraftPayload> = {
@@ -582,6 +592,8 @@ const EditEvaluationDialog = ({
         "Save Failed",
         err?.response?.data?.message ?? "Failed to save evaluation as draft"
       );
+    } finally {
+      savingRef.current = false;
     }
   };
 

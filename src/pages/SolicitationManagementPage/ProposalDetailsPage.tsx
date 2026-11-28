@@ -28,6 +28,13 @@ import { ConfirmAlert } from "@/components/layouts/ConfirmAlert";
 import { putRequest, getRequest } from "@/lib/axiosInstance";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToastHandler } from "@/hooks/useToaster";
+import { useUser } from "@/store/authSlice";
+import {
+  awardErrorMessage,
+  formatAverageScore,
+  hasEvaluatorScorings,
+  resolveProposalCurrency,
+} from "./utils/proposalDetails";
 import { ApiResponse, ApiResponseError } from "@/types";
 import { useState } from "react";
 import { isAfter, parseISO, isValid } from "date-fns";
@@ -104,6 +111,10 @@ export interface ProposalDetails {
   status: string;
   score: number;
   allEvaluators: number;
+  // Proposal currency (API falls back to the company currency).
+  currency?: string;
+  // True once this vendor has been awarded the solicitation.
+  isAwarded?: boolean;
 }
 
 export interface SubmittedDocument {
@@ -158,10 +169,8 @@ const ProposalDetailsPage: React.FC = () => {
   const location = useLocation();
   const queryClient = useQueryClient();
   const toastHandlers = useToastHandler();
-  const currency = "USD";
+  const user = useUser();
   const [showAwardModal, setShowAwardModal] = useState(false);
-  // The proposal endpoint may not reflect the award immediately; track it locally.
-  const [justAwarded, setJustAwarded] = useState(false);
   const [showAmendDialog, setShowAmendDialog] = useState(false);
   const [selectedDocumentForAmend, setSelectedDocumentForAmend] =
     useState<SubmittedDocument | null>(null);
@@ -240,14 +249,20 @@ const ProposalDetailsPage: React.FC = () => {
   });
 
   const proposal = proposalData?.data?.data;
+  const currency = resolveProposalCurrency(
+    proposal?.proposalDetails?.currency,
+    user?.currency
+  );
+  // Server truth: survives reloads, unlike the old local "just awarded" flag.
+  const isAwarded = proposal?.proposalDetails?.isAwarded === true;
   const submittedDocument = proposalData?.data?.data?.submittedDocument || [];
   const solicitation = solicitationData?.data?.data?.solicitation;
   // Owner flag provided by API on solicitation details
   const isOwner = solicitationData?.data?.data?.owner;
   const criterias = proposalData?.data?.data?.overview?.criteria || [];
   const evaluatorScores = evaluatorScoresData?.data?.data;
-  const hasNoEvaluatorScores =
-    !evaluatorScores?.averageScore && !proposal?.proposalDetails?.score;
+  // Per-vendor scorings, not the score value: a submitted 0 is still a score.
+  const hasNoEvaluatorScores = hasEvaluatorScorings(evaluatorScores) === false;
 
   // Transform evaluator scores data for DataTable
   const evaluatorTableData: EvaluatorData[] =
@@ -343,13 +358,18 @@ const ProposalDetailsPage: React.FC = () => {
         result.data.message ?? "Vendor awarded successfully"
       );
       setShowAwardModal(false);
-      setJustAwarded(true);
       queryClient.invalidateQueries({ queryKey: ["vendor-proposal", id] });
       queryClient.invalidateQueries({ queryKey: ["evaluator-scores", id] });
       queryClient.invalidateQueries({ queryKey: ["solicitation", id] });
     },
     onError: (error) => {
-      toastHandlers.error("Award Vendor", error);
+      toastHandlers.error("Award Vendor", awardErrorMessage(error));
+      if (error?.response?.status === 409) {
+        // Already awarded elsewhere: show the real state instead of retrying.
+        setShowAwardModal(false);
+        queryClient.invalidateQueries({ queryKey: ["vendor-proposal", id] });
+        queryClient.invalidateQueries({ queryKey: ["solicitation", id] });
+      }
     },
   });
 
@@ -989,9 +1009,7 @@ const ProposalDetailsPage: React.FC = () => {
                 Evaluation Score (Avg score)
               </label>
               <p className="text-base font-medium text-gray-900 dark:text-white">
-                {proposal?.proposalDetails?.score != null
-                  ? `${proposal.proposalDetails.score.toFixed(0)}%`
-                  : "N/A"}
+                {formatAverageScore(proposal?.proposalDetails?.score) ?? "N/A"}
               </p>
             </div>
           </div>
@@ -1019,12 +1037,12 @@ const ProposalDetailsPage: React.FC = () => {
               <Badge
                 variant="secondary"
                 className={`${
-                  proposal?.proposalDetails?.status === "submit" || justAwarded
+                  proposal?.proposalDetails?.status === "submit" || isAwarded
                     ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                     : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                 }`}
               >
-                {justAwarded
+                {isAwarded
                   ? "Awarded"
                   : proposal?.proposalDetails?.status === "submit"
                   ? "Submitted"
@@ -1079,7 +1097,8 @@ const ProposalDetailsPage: React.FC = () => {
                 className="bg-blue-600 hover:bg-blue-700 text-white"
                 disabled={
                   proposal?.proposalDetails?.status !== "submit" ||
-                  justAwarded ||
+                  isAwarded ||
+                  awardVendorMutation.isPending ||
                   solicitation?.status === "closed" ||
                   solicitation?.status === "awarded"
                 }
@@ -1161,14 +1180,12 @@ const ProposalDetailsPage: React.FC = () => {
                   Average Score
                 </label>
                 <p className="text-base font-medium text-gray-900 dark:text-white">
-                  {proposal?.proposalDetails?.score != null
-                    ? `${proposal.proposalDetails.score.toFixed(0)}%`
-                    : "N/A"}
+                  {formatAverageScore(proposal?.proposalDetails?.score) ?? "N/A"}
                 </p>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                  Evaluation
+                  Evaluation progress
                 </label>
                 <p className="text-base text-gray-900 dark:text-white">
                   {proposal?.overview?.evaluation != null
@@ -1185,16 +1202,11 @@ const ProposalDetailsPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {criterias.map((criteria, index) => (
                 <div key={index}>
-                  {criteria.scoring?.weight && (
-                    <label className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                      {criteria.title}
-                    </label>
-                  )}
-                  {criteria.scoring?.pass_fail && (
-                    <label className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                      {criteria.title}
-                    </label>
-                  )}
+                  {/* Always name the criterion; a 0 score used to hide the
+                      name and render a stray "0" via `weight && …`. */}
+                  <label className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    {criteria.title || "Untitled criterion"}
+                  </label>
                   <p className="text-base font-medium text-gray-900 dark:text-white">
                     Avg:{" "}
                     {criteria.scoring?.pass_fail ||
@@ -1364,11 +1376,11 @@ const ProposalDetailsPage: React.FC = () => {
                   <div className="text-sm text-gray-500 dark:text-gray-400">
                     {evaluatorScores.submittedEvaluators} of{" "}
                     {evaluatorScores.allEvaluators} evaluators submitted
-                    {evaluatorScores.averageScore && (
+                    {formatAverageScore(evaluatorScores.averageScore) && (
                       <span className="ml-4">
                         Average Score:{" "}
                         <span className="font-medium">
-                          {evaluatorScores.averageScore}/100
+                          {formatAverageScore(evaluatorScores.averageScore)}
                         </span>
                       </span>
                     )}
