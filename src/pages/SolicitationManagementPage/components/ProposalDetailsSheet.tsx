@@ -10,6 +10,8 @@ import { DocumentViewer } from "@/components/ui/DocumentViewer";
 import { getFileExtension } from "@/lib/fileUtils.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatCurrency } from "@/lib/utils";
+import { useUser } from "@/store/authSlice";
+import { resolveProposalCurrency } from "../utils/proposalDetails";
 import { DataTable } from "@/components/layouts/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 
@@ -40,6 +42,8 @@ type ProposalDetail = {
   }>;
   action: Action[];
   total: number;
+  // Proposal currency (a field on the Proposal model).
+  currency?: string;
   status: "draft" | "submit";
   createdAt: string;
   updatedAt: string;
@@ -101,9 +105,12 @@ const ProposalDetailsSheet: React.FC<ProposalDetailsSheetProps> = ({
   });
 
   const proposal = proposalData?.data;
-  // Read the vendor's submitted currency from the action items (all share it);
-  // fall back to USD for legacy payloads that omit it.
-  const currency = proposal?.data?.action?.[0]?.currency || "USD";
+  const user = useUser();
+  // Proposal currency, then its line items' currency, then the company's.
+  const currency = resolveProposalCurrency(
+    proposal?.data?.currency || proposal?.data?.action?.[0]?.currency,
+    user?.currency
+  );
 
   // Handle document viewing
   const handleViewDocument = (file: {

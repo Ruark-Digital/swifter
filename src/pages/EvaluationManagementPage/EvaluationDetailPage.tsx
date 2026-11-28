@@ -27,7 +27,13 @@ import { DataTable } from "@/components/layouts/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { useIsFutureTime } from "@/hooks/useIsFutureTime";
-import { formatBidTotal, getBidRankLabel } from "./utils/bidComparison";
+import {
+  formatBidRankText,
+  formatBidTotal,
+  getBidRankBand,
+  getBidRankLabel,
+  getBidScore,
+} from "./utils/bidComparison";
 import { useMutation } from "@tanstack/react-query";
 import { getRequest } from "@/lib/axiosInstance";
 import EvaluationScorecardSheet from "./components/EvaluationScorecardSheet";
@@ -76,8 +82,9 @@ type BidComparison = {
   totalPrice: number | null;
   totalDisplay: string;
   submissionDate: string;
-  score: number;
+  score: number | null; // null = not scored yet
   rank: string;
+  rankBand: string | null; // "Lowest Price" etc., colours the rank badge
   currency: string;
 };
 
@@ -118,7 +125,7 @@ const EvaluationGroupStatusBadge = ({ status }: { status: string }) => {
 };
 
 // Rank badge component for bid comparison. The API sends a price-band label.
-const RankBadge = ({ rank }: { rank: string }) => {
+const RankBadge = ({ rank, band }: { rank: string; band: string | null }) => {
   const getRankColor = (label: string) => {
     switch (label) {
       case "Lowest Price":
@@ -134,7 +141,11 @@ const RankBadge = ({ rank }: { rank: string }) => {
     }
   };
 
-  return <Badge className={`${getRankColor(rank)} border`}>{rank}</Badge>;
+  return (
+    <Badge className={`${getRankColor(band ?? rank)} border`}>
+      {formatBidRankText(rank, band)}
+    </Badge>
+  );
 };
 
 const EvaluationDetailPage: React.FC = () => {
@@ -462,6 +473,10 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
       vendorsSubmitted: `${doc.vendor}/${doc.vendorCount}`,
     }));
   }, [evaluation?.requiredDocuments]);
+  // Evaluation-wide count of submitted scorings; 0 means no bid is scored yet.
+  const completedScorings =
+    evaluatorsResponse?.data?.data?.evaluation?.summary?.completedScorings;
+
   const { data: bidComparisonData, isLoading: isBidComparisonLoading } =
     useEvaluationBidComparison(id);
 
@@ -482,12 +497,13 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
               evaluation?.timezone
             )
           : "N/A",
-        score: item.score || 0,
+        score: getBidScore(item.score, completedScorings),
         rank: getBidRankLabel(item.rank),
+        rankBand: getBidRankBand(item),
         currency: item.currency || item.companyCurrency || "USD",
       })
     );
-  }, [bidComparisonData, evaluation?.timezone]);
+  }, [bidComparisonData, evaluation?.timezone, completedScorings]);
 
   // Loading state
   if (evaluationLoading) {
@@ -702,7 +718,9 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
       header: "Score",
       cell: ({ row }) => (
         <span className="font-medium">
-          {Number(row.original.score).toFixed(0)}%
+          {row.original.score == null
+            ? "Not scored"
+            : `${Number(row.original.score).toFixed(0)}%`}
         </span>
       ),
     },
@@ -710,7 +728,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
       accessorKey: "rank",
       header: "Rank",
       cell: ({ row }) => (
-        <RankBadge rank={row.original.rank} />
+        <RankBadge rank={row.original.rank} band={row.original.rankBand} />
       ),
     },
     {
@@ -725,8 +743,8 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
             proposalId={proposalId}
             vendorName={vendorName}
             submissionDate={row.original.submissionDate}
-            evaluationScore={row.original.score?.toString()}
-            rank={row.original.rank}
+            evaluationScore={row.original.score}
+            rank={formatBidRankText(row.original.rank, row.original.rankBand)}
           />
         );
       },
@@ -1503,6 +1521,9 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
               }}
               classNames={{
                 container: "bg-white dark:bg-slate-950 rounded-xl px-3",
+                // DataTable defaults to min-w-max (no wrapping), which made
+                // this table scroll sideways at 1280px and cut off Actions.
+                table: "min-w-0",
               }}
             />
           </div>

@@ -223,9 +223,9 @@ const MsaPage: React.FC = () => {
       published: publishedDateOf(it?.status, it?.datePublished),
       createdAt: it?.createdAt || undefined,
       endDate: it?.endDate || undefined,
-      // The list endpoint omits a per-MSA timezone; fall back to UTC so a
-      // date-only/UTC-midnight end date is not shifted by the browser zone.
-      timezone: it?.timezone || "UTC",
+      // The MSA's own zone (list items carry it); MsaTable falls back to UTC
+      // without a label when it is missing.
+      timezone: it?.timezone || undefined,
       status: String(it?.status ?? "Draft") as MsaRow["status"],
       category: it?.category,
     }));

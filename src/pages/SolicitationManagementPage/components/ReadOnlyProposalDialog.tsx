@@ -12,6 +12,8 @@ import { CornerDownRight, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getRequest } from "@/lib/axiosInstance";
 import { useToastHandler } from "@/hooks/useToaster";
+import { useUser } from "@/store/authSlice";
+import { resolveProposalCurrency } from "../utils/proposalDetails";
 import { formatCurrency } from "@/lib/utils";
 
 // ProposalPriceAction interface based on API schema
@@ -45,6 +47,7 @@ const ReadOnlyProposalDialog: React.FC<ReadOnlyProposalDialogProps> = ({
   proposalId,
 }) => {
   const toastHandlers = useToastHandler();
+  const user = useUser();
 
   const { data: priceBreakdownData, isLoading, error, isError } = useQuery({
     queryKey: ["proposalPriceBreakdown", proposalId],
@@ -65,7 +68,10 @@ const ReadOnlyProposalDialog: React.FC<ReadOnlyProposalDialogProps> = ({
   // Calculate total amount from price breakdown data
   const priceBreakdownItems = Array.isArray(priceBreakdownData?.data) ? priceBreakdownData.data : [];
   // Read the vendor's submitted currency from the response (all items share it).
-  const currency = priceBreakdownItems[0]?.currency || "USD";
+  const currency = resolveProposalCurrency(
+    priceBreakdownItems[0]?.currency,
+    user?.currency
+  );
   // A top-level item's `subtotal` already rolls in its sub-items (the submission
   // form and BE compute the parent subtotal as its own qty×price plus every
   // sub-item's qty×price). Summing the sub-item subtotals again here double-

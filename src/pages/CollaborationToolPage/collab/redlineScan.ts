@@ -17,7 +17,8 @@ export type RedlineSpan = {
   author?: string;
   createdAt?: string;
   /** Replacement only (delete + insert pair): the removed and inserted text.
-   *  `text` is the inserted text. Never sent to the BE (see withDocumentPositions). */
+   *  `text` is the inserted text. Sent to the BE, which stores them so a
+   *  reloaded page can still show "Remote → Hybrid". */
   deletedText?: string;
   insertedText?: string;
   /** Offset of the redline in the source document. The BE orders the

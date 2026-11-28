@@ -4,6 +4,7 @@ import {
   ZONE_ABBREV_IANA,
   ZONE_ABBREV_OFFSET_MINUTES,
   ensureUtcInstant,
+  zoneLabelAt,
 } from "@/lib/utils";
 
 /**
@@ -338,6 +339,34 @@ export function formatContractDateTime(
     r.wallZone,
     options.withZone ? `${pattern} zzz` : pattern
   );
+}
+
+/**
+ * A list-row date in the row's own timezone, labelled with that zone's name at
+ * the instant ("22 Dec 2026 NZDT"). List items now carry their entity's
+ * `timezone`; without one, the old rendering (no label) is kept. `kind`
+ * "contractDateTime" is for effective/end dates (legacy-aware), "instant" for
+ * other stored instants such as datePublished.
+ */
+export function formatListDate(
+  value: string | Date | null | undefined,
+  tz?: string | null,
+  createdAt?: string | Date | null,
+  options: {
+    pattern?: string;
+    kind?: "contractDateTime" | "instant";
+    /** Zone to format in (unlabelled) when the row has none. */
+    fallbackTz?: string;
+  } = {}
+): string {
+  const pattern = options.pattern ?? DEFAULT_PATTERN;
+  const zone = tz?.trim() ? tz : options.fallbackTz;
+  const out =
+    options.kind === "instant"
+      ? formatInTz(value, zone, pattern)
+      : formatContractDateTime(value, zone, createdAt, { pattern });
+  const label = tz?.trim() && value ? zoneLabelAt(tz, value) : "";
+  return out === "N/A" || !label ? out : `${out} ${label}`;
 }
 
 /**

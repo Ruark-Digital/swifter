@@ -354,10 +354,11 @@ export type ContractManagerRenewals = {
  * Custom hook for fetching dashboard data based on user role
  * Implements API integration for SuperAdmin and other roles
  */
-// The contract/MSA feed items carry the ACTOR's timezone, not the entity's, and
-// the feed API does not return the entity zone. Look it up from the contract /
-// MSA detail (cached) and attach it as `contractTimezone` so the feed renders
-// each event in the entity's zone.
+// The contract/MSA feed items carry the ACTOR's timezone in `timezone`; the
+// entity's own zone comes as `contractTimezone`. When an item lacks it (older
+// API, or an MSA log), look it up from the contract / MSA detail (cached) and
+// attach it as `contractTimezone` so the feed renders each event in the
+// entity's zone.
 const MAX_FEED_TZ_LOOKUPS = 30;
 const feedEntityKey = (item: any): { key: string; path: string } | null => {
   const id = item?.contractRef;
@@ -385,6 +386,7 @@ export const useFeedEntityTimezones = (
   for (const feed of feeds) {
     if (!Array.isArray(feed)) continue;
     for (const item of feed) {
+      if (item?.contractTimezone) continue;
       const e = feedEntityKey(item);
       if (e && entities.size < MAX_FEED_TZ_LOOKUPS) entities.set(e.key, e.path);
     }
@@ -410,6 +412,7 @@ export const useFeedEntityTimezones = (
     const enrich = (items: any[] | undefined) =>
       Array.isArray(items)
         ? items.map((item) => {
+            if (item?.contractTimezone) return item;
             const e = feedEntityKey(item);
             const tz = e ? tzByKey.get(e.key) : null;
             return tz ? { ...item, contractTimezone: tz } : item;
