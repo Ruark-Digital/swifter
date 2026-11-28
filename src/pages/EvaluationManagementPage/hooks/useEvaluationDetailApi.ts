@@ -216,6 +216,8 @@ export type BidComparisonItem = {
   vendorEmail: string | null;
   total: number | null;
   score: number | null;
+  // True when the vendor has any scoring (a 0 score included); backend 0c400e3c.
+  scored?: boolean;
   submission: string | null; // ISO date string
   // Dense 1-based price rank (ties share a rank). Older API builds sent the
   // price-band label here instead, e.g. "Lowest Price" or "Normal".
