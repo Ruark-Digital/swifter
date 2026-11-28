@@ -5,20 +5,20 @@ import "@testing-library/jest-dom/vitest";
 
 import EmptyState from "../components/EmptyState";
 
-const role = { isManager: false };
+const role = { canCreateContracts: false };
 
 vi.mock("@/hooks/useUserRole", () => ({ useUserRole: () => role }));
 vi.mock("../components/CreateContractSheet", () => ({
   default: ({ trigger }: { trigger: React.ReactNode }) => <>{trigger}</>,
 }));
 
-describe("Contracts EmptyState (create only for contract_manager / procurement)", () => {
+describe("Contracts EmptyState (create only for users holding contract_manager)", () => {
   beforeEach(() => {
-    role.isManager = false;
+    role.canCreateContracts = false;
   });
 
-  it("shows the creation prompt and CTA for managers, without 'proposals' wording", () => {
-    role.isManager = true;
+  it("shows the creation prompt and CTA for contract managers, without 'proposals' wording", () => {
+    role.canCreateContracts = true;
     render(<EmptyState />);
     expect(screen.getByText("No Contracts Yet")).toBeInTheDocument();
     expect(screen.getByTestId("create-contract-cta")).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe("Contracts EmptyState (create only for contract_manager / procurement)"
   });
 
   it("hides the CTA when a manager's table is read-only", () => {
-    role.isManager = true;
+    role.canCreateContracts = true;
     render(<EmptyState isReadOnly />);
     expect(screen.queryByTestId("create-contract-cta")).not.toBeInTheDocument();
   });

@@ -6,8 +6,9 @@ import { useUserRole } from "@/hooks/useUserRole";
 import CreateMSADialog from "../layouts/CreateMSADialog";
 
 const EmptyState: React.FC = () => {
-  // Only Contract Manager and Procurement Lead (`isManager`) can create MSAs.
-  const { isManager } = useUserRole();
+  // Only users holding the contract_manager role can create MSAs (a
+  // procurement lead without it cannot; one who also holds it can).
+  const { canCreateContracts } = useUserRole();
 
   return (
     <div
@@ -21,15 +22,15 @@ const EmptyState: React.FC = () => {
       />
       <div className="text-center space-y-1">
         <p className="text-2xl font-semibold text-slate-600 dark:text-slate-300">
-          {isManager ? "No MSA Yet" : "No MSAs available"}
+          {canCreateContracts ? "No MSA Yet" : "No MSAs available"}
         </p>
         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md">
-          {isManager
+          {canCreateContracts
             ? "You don’t have any Master Service Agreements at the moment. Click the button below to create your first MSA."
             : "There are no MSAs to show yet."}
         </p>
       </div>
-      {isManager ? (
+      {canCreateContracts ? (
         <CreateMSADialog
           trigger={
             <Button className="h-12 rounded-xl" data-testid="create-msa-cta">

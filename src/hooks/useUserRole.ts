@@ -117,6 +117,19 @@ export const useUserRole = () => {
     "super_admin",
   ]);
 
+  // Every role the user HOLDS, whichever is active: the resolved `roles` list
+  // plus the legacy singular `role`. The BE authorizes contract/MSA routes
+  // against the same union (Middleware.authorization: role + roles).
+  const holdsContractManager =
+    roleSet.includes("contract_manager") ||
+    user?.role?.name === "contract_manager";
+  // Only contract_manager may create contracts and MSAs (BE 9a6af119): a
+  // procurement lead without it cannot; one who also holds it can.
+  const canCreateContracts = holdsContractManager;
+  // Since 9a6af119 procurement has no contract/MSA routes, so a procurement
+  // user without contract_manager has no Contracts/MSA module.
+  const hasContractsAccess = !isProcurement || holdsContractManager;
+
   const hasMultipleRoles = roleSet.length > 1;
 
   return {
@@ -143,5 +156,8 @@ export const useUserRole = () => {
     canEvaluate,
     canSubmitProposals,
     canManageSolicitations,
+    holdsContractManager,
+    canCreateContracts,
+    hasContractsAccess,
   };
 };
