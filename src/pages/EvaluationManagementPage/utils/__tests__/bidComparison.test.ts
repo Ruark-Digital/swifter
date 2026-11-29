@@ -3,6 +3,7 @@ import {
   formatBidRankText,
   formatBidTotal,
   getBidRankBand,
+  getBidRankColor,
   getBidRankLabel,
   getBidScore,
 } from "../bidComparison";
@@ -103,5 +104,37 @@ describe("rank badge text", () => {
   });
   it("does not repeat a legacy label-only rank", () => {
     expect(formatBidRankText("Highest Price", "Highest Price")).toBe("Highest Price");
+  });
+});
+
+describe("per-bid scored flag (backend 0c400e3c)", () => {
+  // Acme scored 7/10; Beta never scored. The evaluation has scorings (Acme's),
+  // so the evaluation-wide rule alone would show Beta as 0%.
+  const completedScorings = 2;
+  const acme = item({ proposalId: "acme", score: 70, scored: true });
+  const beta = item({ proposalId: "beta", score: 0, scored: false });
+
+  it("shows Not scored for the unscored bid and keeps the scored one", () => {
+    expect(getBidScore(acme.score, completedScorings, acme.scored)).toBe(70);
+    expect(getBidScore(beta.score, completedScorings, beta.scored)).toBeNull();
+  });
+
+  it("keeps a genuine 0 when the bid is scored", () => {
+    expect(getBidScore(0, completedScorings, true)).toBe(0);
+    // Even if the evaluation-wide count has not loaded or says 0.
+    expect(getBidScore(0, 0, true)).toBe(0);
+  });
+
+  it("falls back to the evaluation-wide rule when the flag is missing", () => {
+    expect(getBidScore(0, 0, undefined)).toBeNull();
+    expect(getBidScore(0, 2, undefined)).toBe(0);
+  });
+});
+
+describe("rank badge colour", () => {
+  it("uses the band colour, e.g. orange for Highest Price", () => {
+    expect(getBidRankColor("Highest Price")).toContain("bg-orange-100");
+    expect(getBidRankColor("Lowest Price")).toContain("bg-green-100");
+    expect(getBidRankColor(null)).toContain("bg-gray-100");
   });
 });

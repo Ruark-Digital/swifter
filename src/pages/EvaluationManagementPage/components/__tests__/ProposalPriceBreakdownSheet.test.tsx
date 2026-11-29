@@ -110,4 +110,11 @@ describe("ProposalPriceBreakdownSheet", () => {
     expect(await screen.findByText("CA$12.00")).toBeInTheDocument();
     expect(screen.queryByText("$12.00")).not.toBeInTheDocument();
   });
+
+  it("colours the rank badge by its price band, not always green", async () => {
+    renderSheet({ rank: "2 · Highest Price", rankBand: "Highest Price" });
+    const badge = await screen.findByText("2 · Highest Price");
+    expect(badge.className).toContain("bg-orange-100");
+    expect(badge.className).not.toContain("bg-green-100");
+  });
 });
