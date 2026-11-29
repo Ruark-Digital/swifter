@@ -16,6 +16,7 @@ import { postRequest } from "@/lib/axiosInstance";
 import { ApiResponse, ApiResponseError } from "@/types";
 import { useToastHandler } from "@/hooks/useToaster";
 import { cn } from "@/lib/utils";
+import { apiErrorMessage, apiErrorStatus } from "@/lib/apiErrorMessage";
 
 interface UploadFileResponse {
   name: string;
@@ -92,9 +93,14 @@ const FileUploadDialog: React.FC<FileUploadDialogProps> = ({
         return response;
       } catch (error) {
         setUploadingFiles(prev => prev.filter(f => f !== fileName));
-        setUploadErrors(prev => ({ 
-          ...prev, 
-          [fileName]: error instanceof Error ? error.message : "Upload failed" 
+        setUploadErrors(prev => ({
+          ...prev,
+          [fileName]: apiErrorMessage(
+            error,
+            apiErrorStatus(error) === 409
+              ? "This file was already uploaded."
+              : "Upload failed"
+          ),
         }));
         throw error;
       }
@@ -124,8 +130,13 @@ const FileUploadDialog: React.FC<FileUploadDialogProps> = ({
 
     const validFiles: File[] = [];
     const errors: Record<string, string> = {};
+    // The uploader passes its whole list (already-queued files plus the new
+    // ones), so only take names that are not queued yet, once each.
+    const queued = new Set(selectedFiles.map((f) => f.name));
 
     files.forEach(file => {
+      if (queued.has(file.name)) return;
+      queued.add(file.name);
       const error = validateFile(file);
       if (error) {
         errors[file.name] = error;
@@ -152,8 +163,22 @@ const FileUploadDialog: React.FC<FileUploadDialogProps> = ({
   };
 
   const handleRemoveFile = (index: number) => {
+    const name = selectedFiles[index]?.name;
     setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
+    // Forget a failed attempt so the file can be picked and uploaded again.
+    if (name) {
+      setUploadErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+      setUploadProgress((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
   };
 
   const handleUpload = async () => {
@@ -386,6 +411,7 @@ const FileUploadDialog: React.FC<FileUploadDialogProps> = ({
                       size="sm"
                       onClick={() => handleRemoveFile(fileIndex)}
                       disabled={isUploading}
+                      aria-label={`Remove ${fileName}`}
                       className={cn(
                         "ml-2 flex-shrink-0",
                         isUploading && "opacity-50 cursor-not-allowed"
