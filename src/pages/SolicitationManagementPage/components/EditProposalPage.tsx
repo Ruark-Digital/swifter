@@ -5,7 +5,7 @@ import { DataTable } from "@/components/layouts/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Upload, CheckCircle, X } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRequest, putRequest } from "@/lib/axiosInstance";
 import { ApiResponse, ApiResponseError } from "@/types";
 import { Forge, FormPropsRef, useForge } from "@adexdsamson/forge";
@@ -376,6 +376,7 @@ const ProposalForm = ({
   const [completedProposals, setCompletedProposals] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
   const toast = useToastHandler();
+  const queryClient = useQueryClient();
   const userCurrency = useUser()?.currency;
   const [type, setType] = useState("");
   const formRef = useRef<FormPropsRef>(null);
@@ -412,6 +413,16 @@ const ProposalForm = ({
         payload: proposalData,
       }),
   });
+
+  // The form only reads the proposal on mount, so a cached pre-save copy would
+  // bring back removed files when the draft is reopened. Refresh it (and the
+  // details sheet's copy of the same proposal) after a save.
+  const refreshProposal = () => {
+    queryClient.invalidateQueries({
+      queryKey: ["vendor-proposal-details", solicitationId, proposalId],
+    });
+    queryClient.invalidateQueries({ queryKey: ["proposal-details", proposalId] });
+  };
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -529,6 +540,7 @@ const ProposalForm = ({
       };
 
       await updateProposal(submissionData);
+      refreshProposal();
       toast.success("Success", "Proposal updated and submitted successfully");
       navigate(-1); // Navigate back after successful submission
     } catch (error) {
@@ -550,6 +562,7 @@ const ProposalForm = ({
         rate: await resolveConversionRate(userCurrency, currentValues.currency),
       };
       await saveDraftProposal(draftData);
+      refreshProposal();
       toast.success("Success", "Proposal saved as draft");
     } catch (error) {
       console.error("Save draft error:", error);
