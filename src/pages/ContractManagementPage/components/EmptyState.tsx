@@ -10,9 +10,10 @@ type EmptyStateProps = {
 };
 
 const EmptyState: React.FC<EmptyStateProps> = ({ isReadOnly }) => {
-  // Only Contract Manager and Procurement Lead (`isManager`) can create contracts.
-  const { isManager } = useUserRole();
-  const canCreate = isManager && !isReadOnly;
+  // Only users holding the contract_manager role can create contracts (a
+  // procurement lead without it cannot; one who also holds it can).
+  const { canCreateContracts } = useUserRole();
+  const canCreate = canCreateContracts && !isReadOnly;
 
   return (
     <div

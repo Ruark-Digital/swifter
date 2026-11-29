@@ -5,20 +5,20 @@ import "@testing-library/jest-dom/vitest";
 
 import EmptyState from "../components/EmptyState";
 
-const role = { isManager: false };
+const role = { canCreateContracts: false };
 
 vi.mock("@/hooks/useUserRole", () => ({ useUserRole: () => role }));
 vi.mock("../layouts/CreateMSADialog", () => ({
   default: ({ trigger }: { trigger: React.ReactNode }) => <>{trigger}</>,
 }));
 
-describe("MsaPage EmptyState (create only for contract_manager / procurement)", () => {
+describe("MsaPage EmptyState (create only for users holding contract_manager)", () => {
   beforeEach(() => {
-    role.isManager = false;
+    role.canCreateContracts = false;
   });
 
-  it("shows the creation prompt and CTA for managers, without 'proposals' wording", () => {
-    role.isManager = true;
+  it("shows the creation prompt and CTA for contract managers, without 'proposals' wording", () => {
+    role.canCreateContracts = true;
     render(<EmptyState />);
     expect(screen.getByText("No MSA Yet")).toBeInTheDocument();
     expect(screen.getByText(/Click the button below to create your first MSA/)).toBeInTheDocument();

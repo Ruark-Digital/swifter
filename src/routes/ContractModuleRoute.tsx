@@ -7,7 +7,9 @@ import { useUserRole } from "@/hooks/useUserRole";
  * (`lib/navigation.ts`), which shows these pages to contract_manager,
  * procurement, vendor, project_manager, approver, view_only and company_admin,
  * so other roles (evaluator, super_admin) opening the URL directly get a clear
- * "no access" page instead of a failed-to-load detail page.
+ * "no access" page instead of a failed-to-load detail page. Since BE 9a6af119
+ * procurement has no contract/MSA routes, so a procurement user without the
+ * contract_manager role gets the same page.
  */
 export const ContractModuleRoute = ({ children }: { children: ReactNode }) => {
   const {
@@ -18,13 +20,14 @@ export const ContractModuleRoute = ({ children }: { children: ReactNode }) => {
     isApprover,
     isViewOnly,
     isCompanyAdmin,
+    hasContractsAccess,
   } = useUserRole();
 
   // Role not resolved yet (e.g. role catalog still loading): don't flash a denial.
   if (!userRole) return <>{children}</>;
 
   const allowed =
-    isManager ||
+    (isManager && hasContractsAccess) ||
     isVendor ||
     isProjectManager ||
     isApprover ||

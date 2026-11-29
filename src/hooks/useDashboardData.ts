@@ -440,10 +440,11 @@ export const useDashboardData = (
   const getFilterForChart = (chartId: string) => {
     return chartFilters[chartId] || defaultFilter;
   };
+  // Procurement is not here: since BE 9a6af119 it has no contract/MSA routes
+  // (403), and its dashboard shows no Contracts tab (useLandingTabs).
   const isContractDashboardRole =
     userRole === "contract_manager" ||
     userRole === "approver" ||
-    userRole === "procurement" ||
     userRole === "company_admin";
   const contractDashboardBasePath =
     userRole === "approver"
@@ -1338,7 +1339,7 @@ export const useDashboardData = (
     refetchOnMount: false,
   });
 
-  // AI Insights & Alerts shares the manager endpoint for contract managers and procurement.
+  // AI Insights & Alerts shares the manager endpoint for contract managers.
   const {
     data: contractManagerAiInsights,
     isLoading: isLoadingContractManagerAiInsights,
@@ -1354,11 +1355,7 @@ export const useDashboardData = (
       });
       return res.data as ContractManagerDashboardResponse<ContractAiInsight[]>;
     },
-    enabled:
-      userRole === "contract_manager" ||
-      userRole === "procurement" ||
-      userRole === "approver" ||
-      userRole === "company_admin",
+    enabled: isContractDashboardRole,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
