@@ -36,16 +36,20 @@ export const getBidRankLabel = (rank: unknown): string => {
 };
 
 /**
- * Bid score, or null when nothing has been scored yet. The API sends score 0
- * both for "scored 0" and "never scored", so use the evaluation's
- * completedScorings count (from /evaluators summary) to tell them apart.
- * An unknown count (summary not loaded) does not hide a real score.
+ * Bid score, or null when the bid has not been scored. The API sends score 0
+ * both for "scored 0" and "never scored"; its per-bid `scored` flag (backend
+ * 0c400e3c) tells them apart. Without the flag (older API), fall back to the
+ * evaluation-wide completedScorings count from the /evaluators summary; an
+ * unknown count does not hide a real score.
  */
 export const getBidScore = (
   score: number | null | undefined,
-  completedScorings: number | null | undefined
+  completedScorings: number | null | undefined,
+  scored?: boolean | null
 ): number | null => {
-  if (score == null || completedScorings === 0) return null;
+  if (score == null || scored === false) return null;
+  if (scored === true) return score;
+  if (completedScorings === 0) return null;
   return score;
 };
 
@@ -65,4 +69,20 @@ export const getBidRankBand = (
 export const formatBidRankText = (rank: string, band: string | null): string => {
   if (!band || rank === "Unranked" || rank === band) return rank;
   return `${rank} · ${band}`;
+};
+
+/** Badge colour classes for a price band (same in the table and the sheet). */
+export const getBidRankColor = (band: string | null | undefined): string => {
+  switch (band) {
+    case "Lowest Price":
+      return "bg-green-100 text-green-800 hover:bg-green-100 border-green-200";
+    case "Competitive":
+      return "bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200";
+    case "Fair Price":
+      return "bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-yellow-200";
+    case "Highest Price":
+      return "bg-orange-100 text-orange-800 hover:bg-orange-100 border-orange-200";
+    default:
+      return "bg-gray-100 text-gray-800 hover:bg-gray-100 border-gray-200";
+  }
 };

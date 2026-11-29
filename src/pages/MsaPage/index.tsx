@@ -79,6 +79,7 @@ type MsaStatsResponse = {
 const MsaPage: React.FC = () => {
   const {
     isManager,
+    canCreateContracts,
     isApprover,
     isVendor,
     isProjectManager,
@@ -281,7 +282,7 @@ const MsaPage: React.FC = () => {
               filenameBase="msa-contracts-export"
             />
           )}
-          {isManager && (
+          {canCreateContracts && (
             <CreateMSADialog
               trigger={
                 <Button className="rounded-xl" data-testid="create-msa-button">

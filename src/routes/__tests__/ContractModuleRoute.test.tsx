@@ -12,6 +12,7 @@ const flags = (userRole: string | undefined, on: Record<string, boolean> = {}) =
   isApprover: false,
   isViewOnly: false,
   isCompanyAdmin: false,
+  hasContractsAccess: true,
   ...on,
 });
 let role: ReturnType<typeof flags>;
@@ -32,7 +33,8 @@ describe("ContractModuleRoute", () => {
   });
 
   it.each([
-    ["contract_manager / procurement", { isManager: true }],
+    ["contract_manager", { isManager: true }],
+    ["procurement who also holds contract_manager", { isManager: true }],
     ["vendor", { isVendor: true }],
     ["project_manager", { isProjectManager: true }],
     ["approver", { isApprover: true }],

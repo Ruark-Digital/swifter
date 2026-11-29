@@ -30,6 +30,7 @@ import { useIsFutureTime } from "@/hooks/useIsFutureTime";
 import {
   formatBidRankText,
   formatBidTotal,
+  getBidRankColor,
   getBidRankBand,
   getBidRankLabel,
   getBidScore,
@@ -126,23 +127,8 @@ const EvaluationGroupStatusBadge = ({ status }: { status: string }) => {
 
 // Rank badge component for bid comparison. The API sends a price-band label.
 const RankBadge = ({ rank, band }: { rank: string; band: string | null }) => {
-  const getRankColor = (label: string) => {
-    switch (label) {
-      case "Lowest Price":
-        return "bg-green-100 text-green-800 hover:bg-green-100 border-green-200";
-      case "Competitive":
-        return "bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200";
-      case "Fair Price":
-        return "bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-yellow-200";
-      case "Highest Price":
-        return "bg-orange-100 text-orange-800 hover:bg-orange-100 border-orange-200";
-      default:
-        return "bg-gray-100 text-gray-800 hover:bg-gray-100 border-gray-200";
-    }
-  };
-
   return (
-    <Badge className={`${getRankColor(band ?? rank)} border`}>
+    <Badge className={`${getBidRankColor(band ?? rank)} border`}>
       {formatBidRankText(rank, band)}
     </Badge>
   );
@@ -497,7 +483,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
               evaluation?.timezone
             )
           : "N/A",
-        score: getBidScore(item.score, completedScorings),
+        score: getBidScore(item.score, completedScorings, item.scored),
         rank: getBidRankLabel(item.rank),
         rankBand: getBidRankBand(item),
         currency: item.currency || item.companyCurrency || "USD",
@@ -745,6 +731,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
             submissionDate={row.original.submissionDate}
             evaluationScore={row.original.score}
             rank={formatBidRankText(row.original.rank, row.original.rankBand)}
+            rankBand={row.original.rankBand}
           />
         );
       },

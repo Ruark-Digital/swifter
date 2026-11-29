@@ -8,6 +8,7 @@ import { DataTable } from "@/components/layouts/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { useToastHandler } from "@/hooks/useToaster";
 import { useUser } from "@/store/authSlice";
+import { getBidRankColor } from "../utils/bidComparison";
 import { resolveProposalCurrency } from "@/pages/SolicitationManagementPage/utils/proposalDetails";
 
 // ProposalPriceAction interface based on API schema
@@ -38,6 +39,8 @@ interface ProposalPriceBreakdownSheetProps {
   // null/undefined means no scoring has been submitted yet ("Not scored").
   evaluationScore?: number | null;
   rank?: string;
+  // Price band ("Highest Price" etc.) that colours the rank badge.
+  rankBand?: string | null;
 }
 
 // Shown when a value is missing, instead of made-up demo data.
@@ -49,6 +52,7 @@ export const ProposalPriceBreakdownSheet = ({
   submissionDate,
   evaluationScore,
   rank,
+  rankBand,
 }: ProposalPriceBreakdownSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const toastHandlers = useToastHandler();
@@ -307,7 +311,9 @@ export const ProposalPriceBreakdownSheet = ({
                 Rank
               </p>
               <div className="flex items-center gap-2">
-                <span className="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded">
+                <span
+                  className={`${getBidRankColor(rankBand)} border text-xs font-medium px-2 py-1 rounded`}
+                >
                   {rank || EMPTY_VALUE}
                 </span>
               </div>
