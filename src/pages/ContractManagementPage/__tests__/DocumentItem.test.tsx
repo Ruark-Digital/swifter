@@ -10,8 +10,12 @@ vi.mock('@/hooks/useUserRole', () => ({
   useUserRole: () => ({ isManager: true, isCompanyAdmin: false }),
 }));
 
+const toastSuccess = vi.fn();
 vi.mock('@/hooks/useToaster', () => ({
-  useToastHandler: () => ({ success: vi.fn(), error: vi.fn() }),
+  useToastHandler: () => ({
+    success: (...args: unknown[]) => toastSuccess(...args),
+    error: vi.fn(),
+  }),
 }));
 
 const postRequest = vi.fn().mockResolvedValue({ data: { message: 'ok' } });
@@ -144,5 +148,48 @@ describe('DocumentItem', () => {
     expect(callArg.url).toContain('/contract/manager/contracts/contract-1/clauses/file/');
     expect(callArg.url).toContain('665f1a2b3c4d5e6f78901234');
     await waitFor(() => expect(onAnalyzed).toHaveBeenCalledTimes(1));
+  });
+
+  // The POST only queues the job; the BE replies "Clause library updated
+  // successfully" before the AI has run, so relaying it claimed success even
+  // when the analysis later failed.
+  it('says the analysis started, not that it succeeded', async () => {
+    postRequest.mockClear();
+    postRequest.mockResolvedValueOnce({
+      data: { message: 'Clause library updated successfully', data: { message: 'Updating clauses' } },
+    });
+    toastSuccess.mockClear();
+    const doc: DocType = { ...mockDoc, fileId: '665f1a2b3c4d5e6f78901234' };
+
+    renderWithClient(
+      <DocumentItem d={doc} contractId="contract-1" onAnalyzed={vi.fn()} />,
+    );
+    openMenu();
+    fireEvent.click(screen.getByText('Analyze in Clause Library'));
+
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
+    const [, message] = toastSuccess.mock.calls[0] as [string, string];
+    expect(message).not.toMatch(/updated successfully/i);
+    expect(message).toMatch(/started/i);
+  });
+
+  it('refetches the Clause Library query the tab actually uses', async () => {
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const doc: DocType = { ...mockDoc, fileId: '665f1a2b3c4d5e6f78901234' };
+
+    render(
+      <QueryClientProvider client={client}>
+        <DocumentItem d={doc} contractId="contract-1" onAnalyzed={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    openMenu();
+    fireEvent.click(screen.getByText('Analyze in Clause Library'));
+
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ['contract-clause-library', 'manager', 'Contract', 'contract-1'],
+      }),
+    );
   });
 });
