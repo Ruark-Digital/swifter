@@ -63,6 +63,7 @@ import {
   getEvaluationStatusColorClass,
 } from "@/lib/evaluationStatusUtils";
 import { formatWallClockWithZone } from "@/lib/utils";
+import { useUser } from "@/store/authSlice";
 import { truncate } from "lodash";
 
 // Component Types
@@ -143,6 +144,7 @@ const EvaluationDetailPage: React.FC = () => {
 };
 
 const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
+  const user = useUser();
   // API queries
   const {
     data: evaluationResponse,
@@ -475,7 +477,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
         id: item.proposalId,
         vendorName: item.vendorName || "Unknown Vendor",
         totalPrice: item.total ?? null,
-        totalDisplay: formatBidTotal(item),
+        totalDisplay: formatBidTotal(item, user?.currency),
         submissionDate: item.submission
           ? formatWallClockWithZone(
               item.submission,
@@ -489,7 +491,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
         currency: item.currency || item.companyCurrency || "USD",
       })
     );
-  }, [bidComparisonData, evaluation?.timezone, completedScorings]);
+  }, [bidComparisonData, evaluation?.timezone, completedScorings, user?.currency]);
 
   // Loading state
   if (evaluationLoading) {
@@ -683,7 +685,7 @@ const EvaluationDetailPageContent: React.FC<{ id: string }> = ({ id }) => {
     {
       accessorKey: "totalPrice",
       header: "Total Price",
-      // Shown in the vendor's proposal currency (matches Proposal Currency).
+      // Shown in the company's base currency so every row compares directly.
       cell: ({ row }) => (
         <span className="font-medium">{row.original.totalDisplay}</span>
       ),

@@ -1,3 +1,4 @@
+import { resolveCurrency } from "@/lib/utils";
 import type { BidComparisonItem } from "../hooks/useEvaluationDetailApi";
 
 /**
@@ -7,19 +8,18 @@ import type { BidComparisonItem } from "../hooks/useEvaluationDetailApi";
  * "Highest Price", or "Normal" when every bid has the same price).
  */
 
-/** Format a bid total in the proposal's own currency when it is known. */
-export const formatBidTotal = (item: BidComparisonItem): string => {
+/**
+ * Format a bid total in the company's base currency. The API total is already
+ * converted to base, so every row shares one currency and compares directly.
+ */
+export const formatBidTotal = (
+  item: BidComparisonItem,
+  profileCurrency?: string | null
+): string => {
   if (item.total == null) return "N/A";
-  const companyCurrency = item.companyCurrency || item.currency || "USD";
-  const proposalCurrency = item.currency || companyCurrency;
-  // Undo the base-currency conversion to get the amount the vendor submitted.
-  const amount =
-    proposalCurrency === companyCurrency
-      ? item.total
-      : item.total * (item.rate || 1);
-  return amount.toLocaleString("en-US", {
+  return item.total.toLocaleString("en-US", {
     style: "currency",
-    currency: proposalCurrency,
+    currency: resolveCurrency(item.companyCurrency, profileCurrency),
   });
 };
 
