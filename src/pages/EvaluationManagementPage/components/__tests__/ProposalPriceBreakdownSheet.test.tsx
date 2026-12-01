@@ -111,6 +111,37 @@ describe("ProposalPriceBreakdownSheet", () => {
     expect(screen.queryByText("$12.00")).not.toBeInTheDocument();
   });
 
+  // Bid Comparison shows CA$ (base currency); a USD sheet rendered "$4,500.00"
+  // with nothing saying the amounts are US dollars.
+  it("labels the amounts when the proposal currency differs from the base currency", async () => {
+    vi.mocked(getRequest).mockResolvedValue({
+      data: {
+        message: "ok",
+        data: [
+          {
+            component: "Laptops",
+            quantity: 3,
+            unitOfMeasurement: "each",
+            unitPrice: 1500,
+            subtotal: 4500,
+            subItems: [],
+            currency: "USD",
+          },
+        ],
+      },
+    } as never);
+    renderSheet({});
+    expect(await screen.findByText("Amounts in USD")).toBeInTheDocument();
+    // Amounts themselves keep their existing format.
+    expect(screen.getAllByText("$4,500.00").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("adds no currency label when the proposal is in the base currency", async () => {
+    renderSheet({});
+    await screen.findByText("CA$10.00");
+    expect(screen.queryByText(/^Amounts in /)).not.toBeInTheDocument();
+  });
+
   it("colours the rank badge by its price band, not always green", async () => {
     renderSheet({ rank: "2 · Highest Price", rankBand: "Highest Price" });
     const badge = await screen.findByText("2 · Highest Price");
