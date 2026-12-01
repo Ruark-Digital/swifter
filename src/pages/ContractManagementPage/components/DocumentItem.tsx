@@ -132,10 +132,18 @@ const AnalyzeCapableActions = ({
         payload: {},
       });
     },
-    onSuccess: (res) => {
-      success("Clause Library", res?.data?.message || "Clause analysis updated");
+    // The BE only queues the AI job here and replies "updated successfully"
+    // before it runs. The real outcome is `analysis.status` on the clause
+    // library GET, which the Clause Library tab shows (and polls while running).
+    onSuccess: () => {
+      success(
+        "Clause Library",
+        "Clause analysis started. Results will appear in the Clause Library.",
+      );
+      // Analyze is manager/company-admin only, so the tab reads the "manager"
+      // segment of its ["contract-clause-library", role, type, id] key.
       qc.invalidateQueries({
-        queryKey: ["contract-clause-library", contractType, contractId],
+        queryKey: ["contract-clause-library", "manager", contractType, contractId],
       });
       onAnalyzed();
     },

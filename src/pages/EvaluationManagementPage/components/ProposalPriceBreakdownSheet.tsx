@@ -133,6 +133,11 @@ export const ProposalPriceBreakdownSheet = ({
     priceBreakdownItems[0]?.currency,
     user?.currency
   );
+  // Bid Comparison shows base-currency totals (e.g. CA$); en-US renders USD
+  // as a bare "$", so say which currency this sheet is in when it differs.
+  const showCurrencyLabel =
+    !!user?.currency &&
+    currency.toUpperCase() !== user.currency.toUpperCase();
   const totalAmount = priceBreakdownItems.reduce(
     (sum, item) => sum + (item.subtotal || 0),
     0
@@ -370,6 +375,11 @@ export const ProposalPriceBreakdownSheet = ({
                 <div className="flex justify-between items-center px-4 py-4">
                   <span className="text-lg font-semibold text-gray-900 dark:text-slate-200">
                     Total
+                    {showCurrencyLabel && (
+                      <span className="ml-2 text-sm font-normal text-gray-500 dark:text-slate-400">
+                        Amounts in {currency.toUpperCase()}
+                      </span>
+                    )}
                   </span>
                   <span className="text-lg font-bold text-gray-900 dark:text-slate-200">
                     {formatPrice(totalAmount)}
