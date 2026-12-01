@@ -22,7 +22,8 @@ import EditUserDialog from "./components/EditUserDialog";
 import UserDetailsSheet from "./components/UserDetailsSheet";
 import UserStats from "./components/UserStats";
 import { DropdownFilters } from "@/components/layouts/SolicitationFilters";
-import { formatDateTZ } from "@/lib/utils";
+import { formatDateInZoneAbbrev } from "@/lib/utils";
+import { useDateTimeZone } from "@/hooks/useDateTimeZone";
 
 // User type definition
 type User = {
@@ -109,6 +110,7 @@ const UserManagementPage = () => {
   const toast = useToastHandler();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const activityTimeZone = useDateTimeZone();
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
@@ -441,7 +443,12 @@ const UserManagementPage = () => {
         <div className="flex flex-col text-sm">
           <span className="text-gray-700 dark:text-gray-300">
             {row.original.lastActivity
-              ? formatDateTZ(row.original.lastActivity, "MMM d, yyyy h:mm a zzz")
+              ? formatDateInZoneAbbrev(
+                  row.original.lastActivity,
+                  "MMM d, yyyy h:mm a",
+                  // No owning entity: the logged-in user's zone (browser last).
+                  activityTimeZone
+                )
               : "Never"}
           </span>
         </div>
