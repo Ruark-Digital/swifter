@@ -2146,7 +2146,11 @@ export class DashboardDataTransformer {
         ? formatDateInZoneAbbrev(
             action.createdAt,
             "MMM d, yyyy h:mm a",
-            action?.evaluation?.solicitation?.timezone ?? action?.solicitation?.timezone
+            action?.evaluation?.solicitation?.timezone ??
+              action?.solicitation?.timezone ??
+              // The BE populates the solicitation with `name` only; the entity
+              // zone arrives on the evaluation itself.
+              action?.evaluation?.timezone
           )
         : undefined,
     }));
@@ -2461,7 +2465,10 @@ export class DashboardDataTransformer {
               action?.createdAt ?? solicitation?.createdAt,
               "MMM d, yyyy h:mm a",
               // Entity zone first (product rule); actor zone only as a fallback.
-              solicitation?.timezone ?? action?.timezone
+              // A released-group action carries the zone on its evaluation.
+              solicitation?.timezone ??
+                action?.evaluation?.timezone ??
+                action?.timezone
             )
           : null,
       status: action.status || "active",

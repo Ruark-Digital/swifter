@@ -303,6 +303,14 @@ type ClauseLibraryResponse = {
   data?: {
     analysisReady?: boolean;
     sectionSummariesReady?: boolean;
+    /** State of the latest queued AI analysis job. `lastError` is only set
+     *  when `status` is "failed" (e.g. the AI provider was down). */
+    analysis?: {
+      status?: "not_started" | "pending" | "running" | "completed" | "failed";
+      attempts?: number;
+      lastError?: string | null;
+      updatedAt?: string | null;
+    };
     overallRiskLevel?: "high" | "medium" | "low" | "none";
     contract?: {
       contractId?: string;
@@ -457,7 +465,15 @@ const ClauseLibraryTabContent: React.FC<Props> = ({
       return res.data as ClauseLibraryResponse;
     },
     enabled: !!id && !!isActive,
+    // Analysis runs in the background after "Analyze in Clause Library";
+    // keep re-reading until the job settles so a failure shows up.
+    refetchInterval: (query) => {
+      const s = query.state.data?.data?.analysis?.status;
+      return s === "pending" || s === "running" ? 5000 : false;
+    },
   });
+
+  const analysis = data?.data?.analysis;
 
   const contract = data?.data?.contract;
   const summary = data?.data?.summary;
@@ -628,6 +644,23 @@ const ClauseLibraryTabContent: React.FC<Props> = ({
           alt=""
         />
       </div>
+
+      {analysis?.status === "failed" ? (
+        <div
+          role="alert"
+          className="w-full max-w-[1152px] rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-800 dark:text-red-300"
+        >
+          <div className="font-semibold">Clause analysis failed</div>
+          <div>
+            {analysis.lastError ||
+              "The AI analysis could not be completed. Please try again later."}
+          </div>
+        </div>
+      ) : analysis?.status === "pending" || analysis?.status === "running" ? (
+        <div className="w-full max-w-[1152px] rounded-lg border border-[#BFDBFE] dark:border-slate-700 bg-[#EFF6FF] dark:bg-slate-800/60 p-4 text-sm text-[#1E40AF] dark:text-blue-300">
+          Clause analysis in progress. This page updates when it finishes.
+        </div>
+      ) : null}
 
       <div className="flex w-full max-w-[1152px] flex-col gap-6 pb-8">
         <div className="flex w-full flex-col gap-4">
