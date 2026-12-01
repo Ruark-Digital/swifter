@@ -23,18 +23,24 @@ const item = (over: Partial<BidComparisonItem>): BidComparisonItem => ({
   ...over,
 });
 
-describe("formatBidTotal (S1-FE-16)", () => {
-  it("shows a USD proposal in USD, not CA$", () => {
-    expect(formatBidTotal(item({}))).toBe("$1.00");
+describe("formatBidTotal: totals in the company's base currency", () => {
+  it("shows a USD proposal's base total in the company currency (CA$)", () => {
+    // The API already converted total to CAD; it must not be re-converted.
+    expect(
+      formatBidTotal(
+        item({ total: 7_000_000, currency: "USD", rate: 0.73 })
+      )
+    ).toBe("CA$7,000,000.00");
   });
-  it("undoes the base-currency conversion using rate", () => {
-    // API total is CAD (= USD amount / rate); vendor submitted 100 USD.
-    expect(formatBidTotal(item({ total: 100 / 0.73, rate: 0.73 }))).toBe(
-      "$100.00"
+  it("shows the API total as returned, without applying rate", () => {
+    expect(formatBidTotal(item({ total: 100 / 0.8, rate: 0.8 }))).toBe(
+      "CA$125.00"
     );
   });
-  it("uses company currency when the proposal currency is unknown", () => {
-    expect(formatBidTotal(item({ currency: null, total: 5 }))).toBe("CA$5.00");
+  it("falls back to the user's company currency, then USD", () => {
+    const noCompany = item({ companyCurrency: null, total: 5 });
+    expect(formatBidTotal(noCompany, "EUR")).toBe("€5.00");
+    expect(formatBidTotal(noCompany)).toBe("$5.00");
   });
   it("shows N/A for a missing total", () => {
     expect(formatBidTotal(item({ total: null }))).toBe("N/A");
@@ -88,7 +94,7 @@ describe("bid comparison with the dense numeric rank API (42230062)", () => {
     expect(getBidRankBand(item({ rank: "Normal" }))).toBeNull();
   });
 
-  it("formats the total in the row currency", () => {
+  it("formats the total in the company currency", () => {
     expect(formatBidTotal(row)).toBe("CA$700.00");
   });
 });
