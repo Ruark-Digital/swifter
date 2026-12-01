@@ -495,6 +495,9 @@ const InvitationsPage = () => {
                   {
                     title: "Status",
                     showIcon: true,
+                    // Invitation (vendors[].status) values the
+                    // /my-invitations endpoint filters on, not
+                    // solicitation statuses.
                     options: [
                       {
                         label: "All",
@@ -502,19 +505,15 @@ const InvitationsPage = () => {
                       },
                       {
                         label: "Confirmed",
-                        value: "active",
+                        value: "confirmed",
                       },
                       {
                         label: "Declined",
-                        value: "closed",
-                      },
-                      {
-                        label: "Not Selected",
-                        value: "awarded",
+                        value: "declined",
                       },
                       {
                         label: "Pending",
-                        value: "draft",
+                        value: "invited",
                       },
                     ],
                   },
