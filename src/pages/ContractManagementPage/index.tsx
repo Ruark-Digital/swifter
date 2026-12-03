@@ -242,11 +242,16 @@ const useMyContracts = (
 // View Only contract list + stats. Hits the read-only `/contract/user/contracts`
 // surface (QA #102/#103) — the manager endpoints 403 for this role and there is
 // no `/me` variant, so there is no "My Contracts" tab for view-only.
-const useViewOnlyContracts = (pagination: PaginationState, enabled = true) => {
+const useViewOnlyContracts = (
+  pagination: PaginationState,
+  enabled = true,
+  search = "",
+) => {
   const queryKey = useUserQueryKey([
     "contracts-view-only",
     pagination.pageIndex,
     pagination.pageSize,
+    search,
   ]);
   return useQuery<ContractListResponse, ApiResponseError>({
     queryKey,
@@ -254,6 +259,7 @@ const useViewOnlyContracts = (pagination: PaginationState, enabled = true) => {
       const res = await viewOnlyApi.listContracts({
         page: pagination.pageIndex + 1,
         limit: pagination.pageSize,
+        ...(search ? { search } : {}),
       });
       return (res as { data: ContractListResponse }).data;
     },
@@ -352,6 +358,7 @@ const useVendorContracts = (
   company = "all",
   status = "all",
   date = "",
+  search = "",
 ) => {
   // Only forward a status the BE understands; "all"/"closed"/etc. are omitted.
   const beStatus = (VENDOR_BE_STATUSES as readonly string[]).includes(status)
@@ -364,6 +371,7 @@ const useVendorContracts = (
     company,
     beStatus,
     date,
+    search,
   ]);
   const url = asPM
     ? "/contract/vendor/contracts/me"
@@ -385,6 +393,7 @@ const useVendorContracts = (
             // pages. date is a single day (YYYY-MM-DD) per the API.
             ...(beStatus ? { status: beStatus } : {}),
             ...(date ? { date } : {}),
+            ...(search ? { search } : {}),
           },
         },
       });
@@ -558,6 +567,10 @@ const ContractManagementPage: React.FC = () => {
   const [allSearch, setAllSearch] = React.useState("");
   const [mySearch, setMySearch] = React.useState("");
   const [approverSearch, setApproverSearch] = React.useState("");
+  // Vendor list / PM "My Contracts" share the vendor query; PM "All" has its own.
+  const [vendorSearch, setVendorSearch] = React.useState("");
+  const [pmAllSearch, setPmAllSearch] = React.useState("");
+  const [viewOnlySearch, setViewOnlySearch] = React.useState("");
 
   const { data: statsData } = useContractsStats(managerQueriesEnabled);
   const { data: allContractsData, isLoading: isAllContractsLoading } =
@@ -583,6 +596,7 @@ const ContractManagementPage: React.FC = () => {
       companyFilter,
       statusFilter,
       dateFilter,
+      vendorSearch,
     );
   const { data: pmAllContractsData, isLoading: isPmAllContractsLoading } =
     useVendorContracts(
@@ -592,13 +606,14 @@ const ContractManagementPage: React.FC = () => {
       companyFilter,
       statusFilter,
       dateFilter,
+      pmAllSearch,
     );
   const { data: vendorCompaniesData } =
     useVendorCompanies(isContractVendorLike);
   const { data: viewOnlyStatsData } =
     useViewOnlyContractsStats(viewOnlyQueriesEnabled);
   const { data: viewOnlyContractsData, isLoading: isViewOnlyContractsLoading } =
-    useViewOnlyContracts(allPagination, viewOnlyQueriesEnabled);
+    useViewOnlyContracts(allPagination, viewOnlyQueriesEnabled, viewOnlySearch);
 
   // Full company list for the filter dropdown; value is the ObjectId the BE
   // expects on the `company` query param.
@@ -750,6 +765,8 @@ const ContractManagementPage: React.FC = () => {
                   isReadOnly={isViewOnly}
                   pagination={pmAllPagination}
                   setPagination={setPmAllPagination}
+                  search={pmAllSearch}
+                  onSearchChange={setPmAllSearch}
                   statusFilter={statusFilter}
                   onStatusFilterChange={setStatusFilter}
                   enableCompanyFilter
@@ -770,6 +787,8 @@ const ContractManagementPage: React.FC = () => {
                   isReadOnly={isViewOnly}
                   pagination={vendorPagination}
                   setPagination={setVendorPagination}
+                  search={vendorSearch}
+                  onSearchChange={setVendorSearch}
                   statusFilter={statusFilter}
                   onStatusFilterChange={setStatusFilter}
                   enableCompanyFilter
@@ -788,6 +807,8 @@ const ContractManagementPage: React.FC = () => {
               isReadOnly={isViewOnly}
               pagination={vendorPagination}
               setPagination={setVendorPagination}
+              search={vendorSearch}
+              onSearchChange={setVendorSearch}
               statusFilter={statusFilter}
               onStatusFilterChange={setStatusFilter}
               enableCompanyFilter
@@ -882,6 +903,8 @@ const ContractManagementPage: React.FC = () => {
                   isReadOnly
                   pagination={allPagination}
                   setPagination={setAllPagination}
+                  search={viewOnlySearch}
+                  onSearchChange={setViewOnlySearch}
                   statusFilter={statusFilter}
                   onStatusFilterChange={setStatusFilter}
                 />
