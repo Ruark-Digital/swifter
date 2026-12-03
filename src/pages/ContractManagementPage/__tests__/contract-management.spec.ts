@@ -1151,7 +1151,8 @@ test.describe("Contract Management Page (roles)", () => {
       page.locator('[data-testid="create-contracts-button"]'),
     ).toHaveCount(0);
     await expect(page.getByText("Export")).toHaveCount(0);
-    await expect(page.locator('[data-testid="search-input"]')).toBeDisabled();
+    // Search is a read, so it stays available in read-only mode.
+    await expect(page.locator('[data-testid="search-input"]')).toBeEnabled();
     await expect(
       page.locator('[data-testid="create-contract-cta"]'),
     ).toHaveCount(0);

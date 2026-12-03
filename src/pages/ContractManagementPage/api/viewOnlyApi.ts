@@ -81,7 +81,11 @@ export const createViewOnlyApi = (
   // why they saw no contracts (QA #102) — and there is no `/user/contracts/me`
   // (view-only has no "My Contracts" concept, QA #103). Use the read-only
   // `/contract/user/contracts` surface instead.
-  listContracts: async (query?: { page?: number; limit?: number }) => {
+  listContracts: async (query?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  }) => {
     return client.get({
       url: `/contract/user/contracts`,
       config: query ? { params: query } : undefined,

@@ -449,7 +449,6 @@ const ContractsTable: React.FC<ContractsTableProps> = ({
                   }}
                   data-testid="search-input"
                   className="h-10 w-full sm:w-[260px] min-w-0"
-                  disabled={isReadOnly}
                 />
               </div>
               <div
