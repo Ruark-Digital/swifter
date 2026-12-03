@@ -41,6 +41,17 @@ test.describe("viewOnlyApi (unit)", () => {
     });
   });
 
+  test("listContracts forwards search as a query param", async () => {
+    const getSpy = createAsyncSpy<{ url: string; config?: unknown }>();
+    const api = createViewOnlyApi({ get: getSpy.fn as any });
+
+    await api.listContracts({ page: 1, limit: 10, search: "CONMC6338" });
+    expect(getSpy.calls[0]).toEqual({
+      url: "/contract/user/contracts",
+      config: { params: { page: 1, limit: 10, search: "CONMC6338" } },
+    });
+  });
+
   test("listContracts omits config when no query is given", async () => {
     const getSpy = createAsyncSpy<{ url: string; config?: unknown }>();
     const api = createViewOnlyApi({ get: getSpy.fn as any });

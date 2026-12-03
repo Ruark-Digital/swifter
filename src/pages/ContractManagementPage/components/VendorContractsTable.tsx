@@ -225,6 +225,9 @@ type VendorContractsTableProps = {
   enableTakeOver?: boolean;
   onRequestTakeOver?: (contractId: string) => void;
   isRequestingTakeOver?: boolean;
+  /** When set, the parent owns the search and sends it to the BE; rows are not filtered locally. */
+  search?: string;
+  onSearchChange?: (search: string) => void;
 };
 
 const VendorContractsTable: React.FC<VendorContractsTableProps> = ({
@@ -244,8 +247,11 @@ const VendorContractsTable: React.FC<VendorContractsTableProps> = ({
   enableTakeOver,
   onRequestTakeOver,
   isRequestingTakeOver,
+  search: searchProp,
+  onSearchChange,
 }) => {
-  const [search, setSearch] = React.useState("");
+  const [localSearch, setLocalSearch] = React.useState("");
+  const search = searchProp ?? localSearch;
   const [openMenuRowId, setOpenMenuRowId] = React.useState<string | null>(null);
   const [takeOverId, setTakeOverId] = React.useState<string | null>(null);
   const [localPagination, setLocalPagination] = React.useState<PaginationState>({
@@ -279,16 +285,17 @@ const VendorContractsTable: React.FC<VendorContractsTableProps> = ({
     );
   }, [isReadOnly, openMenuRowId, enableTakeOver]);
 
-  // Search + status stay client-side (current page), as before. Company is now
-  // filtered server-side via the `company` query param (QA #129), so it is not
-  // applied here.
+  // Status stays client-side (current page), as before. Company is filtered
+  // server-side via the `company` query param (QA #129), so it is not applied
+  // here. Search is server-driven when searchProp is set (BE already returns
+  // matching rows); otherwise it falls back to filtering the current page.
   const filteredRows = React.useMemo(
     () =>
       applyVendorContractFilters(rows, {
-        search,
+        search: searchProp === undefined ? search : undefined,
         statusFilter,
       }),
-    [rows, search, statusFilter],
+    [rows, search, searchProp, statusFilter],
   );
 
   // DropdownFilters emits (filterTitle, value) scalars — route each to the
@@ -317,7 +324,8 @@ const VendorContractsTable: React.FC<VendorContractsTableProps> = ({
                   placeholder="Search contract"
                   value={search}
                   onChange={(e) => {
-                    setSearch(e.target.value);
+                    setLocalSearch(e.target.value);
+                    onSearchChange?.(e.target.value);
                     setPagination((prev) => ({ ...prev, pageIndex: 0 }));
                   }}
                   data-testid="vendor-search-input"
