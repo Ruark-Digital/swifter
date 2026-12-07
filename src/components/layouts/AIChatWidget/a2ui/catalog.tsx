@@ -332,8 +332,12 @@ const chartPoints = (value: unknown): ChartPoint[] =>
 const ChartView = ({ component, ctx }: CatalogProps) => {
   if (component.kind !== "bar") return null;
   const data = chartPoints(ctx.resolveBinding(component.series));
+  // Brand navy bars; in dark mode navy vanishes on the panel, so use the widget's violet accent.
   const config: ChartConfig = {
-    value: { label: ctx.resolveString(component.label) || "Value", color: "var(--chart-1)" },
+    value: {
+      label: ctx.resolveString(component.label) || "Value",
+      theme: { light: "#07004D", dark: "#a78bfa" },
+    },
   };
   return (
     <ChartContainer config={config} className="aspect-auto h-40 w-full">

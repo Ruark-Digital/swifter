@@ -1,9 +1,19 @@
-import { test, expect, Page, Route } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { readFileSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import {
+  SCREENSHOTS,
+  collectConsoleErrors,
+  content,
+  done,
+  fulfillSse,
+  openAndAsk,
+  setup,
+  sse,
+} from "./chatMocks";
 
 // Phase 5 browser test: the AI chat widget renders A2UI surfaces from the
 // golden SSE fixtures (built by the real mcp builders) and sends Confirm/Cancel
@@ -11,7 +21,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // all mocked, so no LLM or backend is needed. Lives outside AIChatWidget/ so the
 // widget's Vitest run does not pick it up.
 
-const BASE_URL = "http://localhost:5173";
 const FIXTURES = path.resolve(
   __dirname,
   "../components/layouts/AIChatWidget/__tests__/fixtures"
@@ -21,7 +30,6 @@ const CONFIRM_CARD_SSE = readFileSync(path.join(FIXTURES, "confirm-card.golden.s
 const RENDER_VIEW_SSE = readFileSync(path.join(FIXTURES, "render-view.golden.sse"), "utf8");
 const FINGERPRINT = "0123456789abcdef0123456789abcdef";
 const CONFIRM_SURFACE_ID = "confirm-1b2c3d4e-0000-4000-8000-000000000002";
-const SCREENSHOTS = path.resolve(__dirname, "../../test-results/a2ui-screens");
 
 // The golden card expires at a fixed past time; move it an hour ahead for live-card tests.
 const liveConfirmCard = () =>
@@ -30,16 +38,6 @@ const liveConfirmCard = () =>
     `"expiresAt":"${new Date(Date.now() + 3600_000).toISOString()}"`
   );
 
-const sse = (...events: Array<[string, unknown] | string>) =>
-  events
-    .map((e) => (typeof e === "string" ? e.trimEnd() + "\n\n" : `event: ${e[0]}\ndata: ${JSON.stringify(e[1])}\n\n`))
-    .join("");
-
-const content = (text: string): [string, unknown] => ["content", { content: text }];
-const done = (extra: Record<string, unknown> = {}): [string, unknown] => [
-  "done",
-  { finished: true, toolsUsed: [], totalToolCalls: 0, agentTurns: 1, ...extra },
-];
 
 // Mirrors buildActionStatusUpdate in the mcp a2uiSurfaces.js.
 const statusUpdate = (status: string, label: string, inert: boolean): [string, unknown] => [
@@ -54,93 +52,6 @@ const statusUpdate = (status: string, label: string, inert: boolean): [string, u
   },
 ];
 
-type ChatHandler = (body: any, route: Route) => Promise<void>;
-
-async function setup(page: Page, chat: ChatHandler, theme: "light" | "dark" = "light") {
-  await page.addInitScript((t) => {
-    const now = new Date().toISOString();
-    window.localStorage.setItem("swiftpro-theme", t);
-    window.localStorage.setItem(
-      "auth",
-      JSON.stringify({
-        state: {
-          user: {
-            _id: "cm-user",
-            email: "qa-ai@example.test",
-            name: "AI QA User",
-            role: { _id: "role-cm", name: "contract_manager", __v: 0 },
-            companyId: { name: "Test Co", _id: "company-1" },
-            status: "active",
-            isAi: true,
-            isDeleted: false,
-            module: {
-              _id: "module-1",
-              companyId: "company-1",
-              contractManagement: true,
-              solicitationManagement: false,
-              evaluationsManagement: false,
-              vendorManagement: false,
-              reportsAnalytics: true,
-              vendorsQA: false,
-              generalUpdatesNotifications: false,
-              addendumManagement: false,
-              myActions: false,
-              createdAt: now,
-              updatedAt: now,
-              __v: 0,
-            },
-          },
-          token: "test-token",
-          refresh: null,
-        },
-        version: 0,
-      })
-    );
-  }, theme);
-
-  // Any REST call: an empty, successful payload.
-  await page.route("**/api/v1/**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ status: 200, message: "ok", data: [] }),
-    })
-  );
-  // The chat endpoint (origin derived from VITE_API_BASE_URL + /chat/).
-  await page.route(/\/chat\/(reset)?(\?.*)?$/, async (route) => {
-    if (route.request().url().includes("/chat/reset")) {
-      return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
-    }
-    await chat(route.request().postDataJSON(), route);
-  });
-}
-
-const fulfillSse = (route: Route, body: string) =>
-  route.fulfill({ status: 200, headers: { "Content-Type": "text/event-stream" }, body });
-
-async function openAndAsk(page: Page, question: string) {
-  await page.goto(`${BASE_URL}/dashboard`);
-  await page.getByRole("button", { name: "Open SwiftPro Assistant" }).click();
-  const input = page.getByRole("textbox").last();
-  await input.fill(question);
-  await input.press("Enter");
-}
-
-function collectConsoleErrors(page: Page, allow: RegExp[] = []) {
-  const errors: string[] = [];
-  page.on("console", (msg) => {
-    if (msg.type() !== "error") return;
-    const text = msg.text();
-    // Ignore network noise from unmocked third-party assets.
-    if (/Failed to load resource|net::ERR_|favicon/i.test(text)) return;
-    // Pre-existing, outside Phase 5: RoleBasedDashboard StatsCard SVG uses stroke-* props.
-    if (/Invalid DOM property .*stroke-/.test(text)) return;
-    if (allow.some((re) => re.test(text))) return;
-    errors.push(text);
-  });
-  page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
-  return errors;
-}
 
 test.describe("Phase 5 A2UI surfaces in the AI chat", () => {
   test.setTimeout(180_000);
