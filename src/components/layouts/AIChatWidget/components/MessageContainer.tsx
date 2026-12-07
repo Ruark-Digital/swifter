@@ -9,6 +9,7 @@ import "@/assets/highlight-github.css";
 import { A2uiSurface } from "../a2ui/A2uiSurface";
 import { SurfaceErrorBoundary } from "../a2ui/SurfaceErrorBoundary";
 import type { SurfaceState } from "../a2ui/surfaceStore";
+import type { A2uiClientAction } from "../a2ui/buildClientAction";
 
 export interface ReferencedMessage {
   id: string;
@@ -31,6 +32,8 @@ export interface MessageContainerProps {
   referencedMessage?: ReferencedMessage;
   attachments?: MessageAttachment[];
   surfaces?: SurfaceState[];
+  // Surface button clicks; without it surface buttons render disabled.
+  onSurfaceAction?: (action: A2uiClientAction) => Promise<void>;
   className?: string;
 }
 
@@ -59,6 +62,7 @@ const MessageContainer: React.FC<MessageContainerProps> = memo(({
   referencedMessage,
   attachments,
   surfaces,
+  onSurfaceAction,
   className,
 }) => {
   const isUser = sender === "user";
@@ -312,7 +316,7 @@ const MessageContainer: React.FC<MessageContainerProps> = memo(({
           <div className="mt-3 space-y-3" data-testid="a2ui-surfaces">
             {surfaces.map((surface) => (
               <SurfaceErrorBoundary key={surface.surfaceId}>
-                <A2uiSurface surface={surface} />
+                <A2uiSurface surface={surface} onAction={onSurfaceAction} />
               </SurfaceErrorBoundary>
             ))}
           </div>

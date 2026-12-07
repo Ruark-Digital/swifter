@@ -14,7 +14,9 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useToast } from "@/components/ui/use-toast";
 import { downloadBase64File } from "@/lib/utils";
 import { parseMcpStream } from "@/lib/parseMcpStream";
+import { buildUserActionRequestBody } from "@/lib/chatUserAction";
 import type { A2uiEventPayload } from "@/components/layouts/AIChatWidget/a2ui/surfaceStore";
+import type { A2uiClientAction } from "@/components/layouts/AIChatWidget/a2ui/buildClientAction";
 import { config } from "@/config";
 
 // Chat (MCP) origin tracks the active API environment (bug/staging/prod).
@@ -122,6 +124,11 @@ const AssistantWidget: React.FC<{
     onTool?: (phase: "start" | "end", tool: string) => void,
     onSurface?: (payload: A2uiEventPayload) => void,
   ) => Promise<void>;
+  onUserAction: (
+    action: A2uiClientAction,
+    onDelta: (partial: string) => void,
+    onSurface: (payload: A2uiEventPayload) => void,
+  ) => Promise<void>;
   onReset: () => Promise<void>;
 }> = (props) => {
   const user = useUser();
@@ -164,6 +171,28 @@ function App() {
         // entirely when there are none so unchanged calls stay identical.
         ...(attachments && attachments.length ? { attachments } : {}),
       }),
+    });
+
+    if (!response.ok) {
+      let errMsg = 'Unknown error';
+      try {
+        const errData = await response.json();
+        errMsg = errData.error || errData.message || errMsg;
+      } catch { void 0; }
+      throw new Error(`API Error: ${response.status} - ${errMsg}`);
+    }
+    return response;
+  };
+
+  // Confirm-card click (05-06 userAction): same endpoint and headers as postChat.
+  const postUserAction = async (action: A2uiClientAction) => {
+    const response = await fetch(CHAT_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream, application/json',
+      },
+      body: JSON.stringify(buildUserActionRequestBody(token, action)),
     });
 
     if (!response.ok) {
@@ -223,6 +252,20 @@ function App() {
     }
   };
 
+  const handleUserAction = async (
+    action: A2uiClientAction,
+    onDelta: (partial: string) => void,
+    onSurface: (payload: A2uiEventPayload) => void
+  ): Promise<void> => {
+    try {
+      const response = await postUserAction(action);
+      await parseMcpStream(response, onDelta, undefined, undefined, onSurface);
+    } catch (error) {
+      console.error('AI Chat Action Error:', error);
+      throw new Error('Failed to send action');
+    }
+  };
+
   const handleAIChatReset = async (): Promise<void> => {
     await fetch(`${MCP_BASE_URL}/chat/reset`, {
       method: 'POST',
@@ -243,6 +286,7 @@ function App() {
               <AssistantWidget
                 onSendMessage={handleAIChatMessage}
                 onStreamMessage={handleAIChatMessageStream}
+                onUserAction={handleUserAction}
                 onReset={handleAIChatReset}
               />
             )}

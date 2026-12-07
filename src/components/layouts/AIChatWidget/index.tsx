@@ -3,6 +3,7 @@ import React, {
   useRef,
   useEffect,
   useCallback,
+  useLayoutEffect,
   useMemo,
   useReducer,
 } from "react";
@@ -41,6 +42,8 @@ import {
   surfaceStoreReducer,
   type A2uiEventPayload,
 } from "./a2ui/surfaceStore";
+import type { A2uiClientAction } from "./a2ui/buildClientAction";
+import { isWriteConfirmAction } from "@/lib/chatUserAction";
 
 interface FileAttachment {
   id: string;
@@ -71,6 +74,12 @@ interface AIChatWidgetProps {
     onDelta: (partial: string) => void,
     onTool?: (phase: "start" | "end", tool: string) => void,
     onSurface?: (payload: A2uiEventPayload) => void
+  ) => Promise<void>;
+  // Confirm-card click (confirm_write / cancel_write), streamed like a reply.
+  onUserAction?: (
+    action: A2uiClientAction,
+    onDelta: (partial: string) => void,
+    onSurface: (payload: A2uiEventPayload) => void
   ) => Promise<void>;
   onReset?: () => Promise<void>;
   apiEndpoint?: string;
@@ -103,6 +112,9 @@ const PROMPTS_BY_ROUTE: Record<string, string> = {
 
 const MAX_SUGGESTED_PROMPTS = 4;
 
+const ACTION_ERROR_MESSAGE =
+  "Sorry, I couldn't complete that action. Please try again.";
+
 const createWelcomeMessage = (content: string): Message => ({
   id: "welcome-message",
   content,
@@ -127,6 +139,7 @@ const fileToBase64 = (file: File): Promise<string> =>
 const AIChatWidget: React.FC<AIChatWidgetProps> = ({
   onSendMessage,
   onStreamMessage,
+  onUserAction,
   onReset,
   apiEndpoint,
   className,
@@ -541,6 +554,72 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
     }
   };
 
+  // A surface button click. Write confirms go to the server as a userAction and
+  // the fixed reply streams into a new assistant message; the status update
+  // targets the card's surfaceId, so the card in its earlier message updates.
+  // A rejection re-enables the clicked card.
+  const handleSurfaceAction = async (action: A2uiClientAction): Promise<void> => {
+    if (!isWriteConfirmAction(action.name)) {
+      // Per D-10: any other action is a normal user chat turn.
+      const text = action.userMessage?.trim();
+      if (!text) {
+        console.warn("[a2ui] action has no userMessage", action.name);
+        return;
+      }
+      if (isLoading) throw new Error("A reply is still streaming");
+      await handleSendMessage(text);
+      return;
+    }
+    if (!onUserAction) throw new Error("User actions are not supported");
+    if (isLoading) throw new Error("A reply is still streaming");
+
+    const replyId = crypto.randomUUID();
+    setCustomMessages((prev) => [
+      ...prev,
+      { id: replyId, content: "", sender: "ai" as const, timestamp: new Date() },
+    ]);
+    setCustomIsLoading(true);
+    try {
+      await onUserAction(
+        action,
+        (partial) => {
+          setCustomMessages((prev) =>
+            prev.map((m) =>
+              m.id === replyId ? { ...m, content: m.content + partial } : m
+            )
+          );
+        },
+        (payload) => {
+          dispatchSurfaces({
+            type: "apply",
+            messageId: replyId,
+            messages: payload.messages,
+          });
+        }
+      );
+    } catch (error) {
+      console.error("Surface action error:", error);
+      setCustomMessages((prev) =>
+        prev.map((m) =>
+          m.id === replyId ? { ...m, content: ACTION_ERROR_MESSAGE } : m
+        )
+      );
+      throw error;
+    } finally {
+      setCustomIsLoading(false);
+    }
+  };
+
+  // Stable callback for MessageContainer (memoized) that runs the latest handler.
+  const surfaceActionRef = useRef(handleSurfaceAction);
+  useLayoutEffect(() => {
+    surfaceActionRef.current = handleSurfaceAction;
+  });
+  const onSurfaceAction = useCallback(
+    (action: A2uiClientAction) => surfaceActionRef.current(action),
+    []
+  );
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -613,9 +692,10 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
         referencedMessage={message.referencedMessage}
         attachments={message.attachments}
         surfaces={surfacesByMessage[message.id]}
+        onSurfaceAction={onSurfaceAction}
       />
     );
-  }, [surfacesByMessage]);
+  }, [surfacesByMessage, onSurfaceAction]);
 
   return (
     <TooltipProvider>
