@@ -1,5 +1,10 @@
 import type { A2uiEventPayload } from "@/components/layouts/AIChatWidget/a2ui/surfaceStore";
 
+// Largest a2ui data line accepted, in UTF-16 code units (raw string .length).
+// The backend caps a surface at 65536 UTF-8 bytes (05-01), so this cap never
+// binds for a well-formed backend payload; it only stops runaway frames.
+export const MAX_A2UI_EVENT_CHARS = 262144;
+
 export interface McpDocument {
   filename: string;
   contentType: string;
@@ -42,6 +47,10 @@ export const parseMcpStream = async (
       if (!line.startsWith('data:')) continue;
       const raw = line.slice(5).trim();
       if (!raw || raw === '[DONE]') continue;
+      if (currentEvent === 'a2ui' && raw.length > MAX_A2UI_EVENT_CHARS) {
+        console.warn('[a2ui] dropped oversize event', raw.length);
+        continue;
+      }
       let p: any;
       try { p = JSON.parse(raw); } catch { continue; }
 
