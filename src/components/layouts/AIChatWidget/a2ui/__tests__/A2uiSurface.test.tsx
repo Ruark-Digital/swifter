@@ -383,3 +383,44 @@ describe("MessageContainer surface fallback", () => {
     expect(screen.getByTestId("a2ui-surfaces").textContent).toBe("");
   });
 });
+
+describe("render_view stat_cards surface", () => {
+  // The exact component shape the mcp render_view stat_cards layout emits.
+  const statCards = (distribute: unknown = "equal") =>
+    surfaceFrom(
+      [
+        { id: "root", component: "Card", child: "body", title: "Invoice status" },
+        { id: "body", component: "Row", distribute, children: ["tile0", "tile1"] },
+        { id: "tile0", component: "Card", child: "tcol0" },
+        { id: "tcol0", component: "Column", gap: "sm", children: ["tlabel0", "tvalue0"] },
+        text("tlabel0", { "@path": "/tiles/0/label" }, { variant: "caption" }),
+        text("tvalue0", { "@path": "/tiles/0/value" }, { variant: "metric" }),
+        { id: "tile1", component: "Card", child: "tcol1" },
+        { id: "tcol1", component: "Column", gap: "sm", children: ["tlabel1", "tvalue1"] },
+        text("tlabel1", { "@path": "/tiles/1/label" }, { variant: "caption" }),
+        text("tvalue1", { "@path": "/tiles/1/value" }, { variant: "metric" }),
+      ],
+      { tiles: [{ label: "Approved", value: "6" }, { label: "Pending", value: "4" }] }
+    );
+
+  it("renders one tile per bound label and value, with the metric style", () => {
+    render(<A2uiSurface surface={statCards()} />);
+    expect(screen.getByText("Invoice status")).toBeInTheDocument();
+    expect(screen.getByText("Approved")).toBeInTheDocument();
+    const value = screen.getByText("6");
+    expect(value.className).toContain("text-xl");
+    expect(value.className).toContain("tabular-nums");
+    expect(screen.getByText("4")).toBeInTheDocument();
+  });
+
+  it("spreads tiles evenly only for distribute equal; anything else packs by content", () => {
+    const { container, unmount } = render(<A2uiSurface surface={statCards()} />);
+    const row = container.querySelector(".flex-row") as HTMLElement;
+    expect(row.className).toContain("[&>*]:flex-1");
+    unmount();
+    const other = render(<A2uiSurface surface={statCards("evil; color:red")} />);
+    const packed = other.container.querySelector(".flex-row") as HTMLElement;
+    expect(packed.className).not.toContain("flex-1");
+    expect(packed.className).toContain("items-center");
+  });
+});

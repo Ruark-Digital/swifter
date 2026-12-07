@@ -18,6 +18,7 @@ const FIXTURES = path.resolve(
 );
 const CONTRACT_LIST_SSE = readFileSync(path.join(FIXTURES, "contract-list.golden.sse"), "utf8");
 const CONFIRM_CARD_SSE = readFileSync(path.join(FIXTURES, "confirm-card.golden.sse"), "utf8");
+const RENDER_VIEW_SSE = readFileSync(path.join(FIXTURES, "render-view.golden.sse"), "utf8");
 const FINGERPRINT = "0123456789abcdef0123456789abcdef";
 const CONFIRM_SURFACE_ID = "confirm-1b2c3d4e-0000-4000-8000-000000000002";
 const SCREENSHOTS = path.resolve(__dirname, "../../test-results/a2ui-screens");
@@ -329,6 +330,35 @@ test.describe("Phase 5 A2UI surfaces in the AI chat", () => {
       .toBe(true);
     await expect(surfaces.getByTestId("a2ui-table-more")).toHaveCount(0);
     await page.screenshot({ path: `${SCREENSHOTS}/contract-table-expanded.png` });
+    expect(errors).toEqual([]);
+  });
+
+  test("render_view: model-chosen table, bar chart and stat tiles render from server data", async ({ page }) => {
+    const errors = collectConsoleErrors(page);
+    await setup(page, async (_body, route) => {
+      await fulfillSse(route, sse(RENDER_VIEW_SSE, content("Here is the invoice picture."), done()));
+    });
+    await openAndAsk(page, "chart my invoices and show the status totals");
+    const surfaces = page.getByTestId("a2ui-surfaces");
+    await expect(surfaces.getByText("Invoice amounts")).toBeVisible({ timeout: 60_000 });
+
+    // table
+    await expect(surfaces.getByRole("columnheader", { name: "Invoice number" })).toBeVisible();
+    await expect(surfaces.getByRole("cell", { name: "Northgate Fit-out" })).toBeVisible();
+    await expect(surfaces.getByRole("cell", { name: "2026-12-01" })).toBeVisible();
+    // bar chart (recharts svg) with its value table
+    await expect(surfaces.locator(".recharts-wrapper")).toHaveCount(1);
+    await expect(surfaces.getByRole("cell", { name: "1,200.5" }).first()).toBeVisible();
+    // stat tiles
+    await expect(surfaces.getByText("Invoice status")).toBeVisible();
+    for (const [label, value] of [["Approved", "6"], ["Pending", "4"], ["Rejected", "1"]]) {
+      await expect(surfaces.getByText(label, { exact: true })).toBeVisible();
+      await expect(surfaces.getByText(value, { exact: true })).toBeVisible();
+    }
+    await expect(surfaces).not.toContainText(/[0-9a-f]{24}/);
+    await page.locator("button:has(svg.lucide-expand)").click();
+    await surfaces.getByText("Invoice status").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SCREENSHOTS}/render-view-expanded.png` });
     expect(errors).toEqual([]);
   });
 

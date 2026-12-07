@@ -104,10 +104,17 @@ const ColumnView = (props: CatalogProps) => (
   </div>
 );
 
+// `distribute: "equal"` gives each child an equal share (stat tiles); the default
+// packs children by content (button rows).
+const DISTRIBUTE: Record<string, string> = {
+  equal: "items-stretch [&>*]:min-w-[7.5rem] [&>*]:flex-1",
+};
+
 const RowView = (props: CatalogProps) => (
   <div
     className={cn(
-      "flex flex-row flex-wrap items-center",
+      "flex flex-row flex-wrap",
+      pick(DISTRIBUTE, props.component.distribute, "items-center"),
       pick(GAP, props.component.gap, "gap-2")
     )}
   >
@@ -119,6 +126,7 @@ const TEXT_VARIANT: Record<string, string> = {
   body: "text-sm",
   caption: "text-xs text-muted-foreground",
   title: "text-sm font-semibold",
+  metric: "text-xl font-semibold tabular-nums tracking-tight",
 };
 
 const TextView = ({ component, ctx }: CatalogProps) => (
