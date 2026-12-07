@@ -43,3 +43,18 @@ export const buildUserActionRequestBody = (
     },
   };
 };
+
+// A userAction reply must be an SSE stream. The chat route can answer HTTP 200 with
+// a JSON body instead (for example code AI_UNAVAILABLE); parseMcpStream would read
+// that as an empty stream and the card would stay disabled, so reject it here and
+// let the widget show its error reply and re-enable the card.
+export const assertEventStream = async (response: Response): Promise<Response> => {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (contentType.includes("text/event-stream")) return response;
+  let code = "UNEXPECTED_RESPONSE";
+  try {
+    const data = await response.json();
+    if (typeof data?.code === "string") code = data.code;
+  } catch { void 0; }
+  throw new Error(`API Error: ${response.status} - ${code}`);
+};

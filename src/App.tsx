@@ -14,7 +14,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useToast } from "@/components/ui/use-toast";
 import { downloadBase64File } from "@/lib/utils";
 import { parseMcpStream } from "@/lib/parseMcpStream";
-import { buildUserActionRequestBody } from "@/lib/chatUserAction";
+import { assertEventStream, buildUserActionRequestBody } from "@/lib/chatUserAction";
 import type { A2uiEventPayload } from "@/components/layouts/AIChatWidget/a2ui/surfaceStore";
 import type { A2uiClientAction } from "@/components/layouts/AIChatWidget/a2ui/buildClientAction";
 import { config } from "@/config";
@@ -203,7 +203,7 @@ function App() {
       } catch { void 0; }
       throw new Error(`API Error: ${response.status} - ${errMsg}`);
     }
-    return response;
+    return assertEventStream(response);
   };
 
   const handleAIChatMessage = async (

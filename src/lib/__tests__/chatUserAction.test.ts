@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  assertEventStream,
   buildUserActionRequestBody,
   isWriteConfirmAction,
   WRITE_CONFIRM_ACTIONS,
@@ -90,5 +91,34 @@ describe("isWriteConfirmAction", () => {
     expect(isWriteConfirmAction("cancel_write")).toBe(true);
     expect(isWriteConfirmAction("open_contract")).toBe(false);
     expect(isWriteConfirmAction("")).toBe(false);
+  });
+});
+
+describe("assertEventStream", () => {
+  it("passes an SSE response through unchanged", async () => {
+    const response = new Response('event: done\ndata: {"finished":true}\n\n', {
+      status: 200,
+      headers: { "Content-Type": "text/event-stream; charset=utf-8" },
+    });
+
+    await expect(assertEventStream(response)).resolves.toBe(response);
+  });
+
+  it("rejects a 200 JSON body and surfaces its code", async () => {
+    const response = new Response(
+      JSON.stringify({ error: "AI is not enabled for this user", code: "AI_UNAVAILABLE" }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+
+    await expect(assertEventStream(response)).rejects.toThrow("API Error: 200 - AI_UNAVAILABLE");
+  });
+
+  it("rejects a non-SSE body that is not JSON", async () => {
+    const response = new Response("<html></html>", {
+      status: 200,
+      headers: { "Content-Type": "text/html" },
+    });
+
+    await expect(assertEventStream(response)).rejects.toThrow("API Error: 200 - UNEXPECTED_RESPONSE");
   });
 });
