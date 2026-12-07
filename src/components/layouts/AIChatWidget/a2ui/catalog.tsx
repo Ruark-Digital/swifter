@@ -13,7 +13,6 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import {
-  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -79,13 +78,13 @@ export const childIds = (component: A2uiComponent): string[] => {
 const CardView = ({ component, ctx }: CatalogProps) => {
   const title = ctx.resolveString(component.title);
   return (
-    <Card className="shadow-none">
+    <Card className="w-full overflow-hidden rounded-xl shadow-none">
       {title && (
-        <CardHeader className="p-3 pb-2">
-          <CardTitle className="text-sm font-semibold">{title}</CardTitle>
+        <CardHeader className="px-4 pb-2 pt-3">
+          <CardTitle className="text-sm font-semibold tracking-tight">{title}</CardTitle>
         </CardHeader>
       )}
-      <CardContent className={cn("p-3", title && "pt-0")}>
+      <CardContent className={cn("px-4 pb-3", title ? "pt-0" : "pt-3")}>
         {ctx.renderChild(component.child)}
       </CardContent>
     </Card>
@@ -209,31 +208,97 @@ const TableView = ({ component, ctx }: CatalogProps) => {
   }
   const columns = toColumns(component.columns);
   const caption = ctx.resolveString(component.caption);
-  const alignRight = (col: TableColumn) => col.align === "right" && "text-right";
+  const alignRight = (col: TableColumn) =>
+    col.align === "right" && "text-right tabular-nums";
+  // The first column stays pinned while wider tables scroll sideways, so each
+  // row keeps its label (e.g. the contract title) in view.
+  const pinned = (index: number) =>
+    index === 0 && "sticky left-0 z-[1] bg-card font-medium";
   return (
-    <Table className="text-xs">
-      {caption && <TableCaption className="mt-2 text-xs">{caption}</TableCaption>}
-      <TableHeader>
-        <TableRow>
-          {columns.map((col, index) => (
-            <TableHead key={index} className={cn("h-8 px-2", alignRight(col))}>
-              {col.header}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.filter(isPlainObject).map((row, rowIndex) => (
-          <TableRow key={rowIndex}>
+    <ScrollFade>
+      <table className="w-full caption-bottom text-xs">
+        {caption && <TableCaption className="mt-2 text-xs">{caption}</TableCaption>}
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
             {columns.map((col, index) => (
-              <TableCell key={index} className={cn("px-2 py-1.5", alignRight(col))}>
-                {cellText(row, col.key)}
-              </TableCell>
+              <TableHead
+                key={index}
+                className={cn(
+                  "h-8 whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-wide",
+                  alignRight(col),
+                  pinned(index)
+                )}
+              >
+                {col.header}
+              </TableHead>
             ))}
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {rows.filter(isPlainObject).map((row, rowIndex) => (
+            <TableRow key={rowIndex}>
+              {columns.map((col, index) => (
+                <TableCell
+                  key={index}
+                  className={cn(
+                    "px-2 py-2",
+                    index === 0 ? "min-w-[8rem]" : "whitespace-nowrap",
+                    alignRight(col),
+                    pinned(index)
+                  )}
+                >
+                  {cellText(row, col.key)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </table>
+    </ScrollFade>
+  );
+};
+
+// Horizontal scroller that fades whichever edge hides more columns, so a table
+// wider than the chat column shows that it scrolls.
+const ScrollFade = ({ children }: { children: React.ReactNode }) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = React.useState({ left: false, right: false });
+  const update = React.useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const left = el.scrollLeft > 1;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setEdges((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    );
+  }, []);
+  React.useLayoutEffect(() => {
+    update();
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [update]);
+  return (
+    <div className="relative">
+      <div ref={ref} onScroll={update} className="overflow-x-auto">
+        {children}
+      </div>
+      {edges.left && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-card to-transparent"
+        />
+      )}
+      {edges.right && (
+        <div
+          aria-hidden
+          data-testid="a2ui-table-more"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-card to-transparent"
+        />
+      )}
+    </div>
   );
 };
 

@@ -743,20 +743,20 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
           <Card
             ref={chatContainerRef}
             className={cn(
-              "shadow-2xl transition-all duration-300 ease-in-out border-0 backdrop-blur-sm",
-              isMinimized ? "h-14" : "h-[650px]",
+              "flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-950",
+              isMinimized ? "h-14" : "h-[min(720px,calc(100vh-6rem))]",
               isDragOver &&
                 "ring-2 ring-blue-500 ring-opacity-50 bg-blue-50/50",
               isExpanded
-                ? "w-[90vw] sm:w-[85vw] md:w-[50vw]"
-                : "w-96 sm:w-[85vw] md:w-[420px]"
+                ? "w-[calc(100vw-2rem)] md:w-[min(64vw,960px)]"
+                : "w-[calc(100vw-2rem)] sm:w-[480px]"
             )}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
           >
             {/* Chat Header */}
-            <CardHeader className="p-4 bg-[#07004D] text-white rounded-t-lg">
+            <CardHeader className="shrink-0 bg-[#07004D] px-4 py-3 text-white">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 font-quicksand text-lg font-bold ring-1 ring-white/15">
@@ -858,7 +858,7 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
 
             {/* Chat Content */}
             {!isMinimized && (
-              <CardContent className="p-0 flex flex-col h-[calc(100%-4rem)]">
+              <CardContent className="flex min-h-0 flex-1 flex-col p-0">
                 {/* Welcome Message */}
                 {messages.length === 0 && (
                   <div className="flex-1 flex items-center justify-center p-6">
@@ -883,9 +883,10 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
                   <ScrollArea
                     // Radix wraps content in a `display: table` div that grows with
                     // its content; force block so messages wrap to the panel width.
-                    className="flex-1 p-4 [&_[data-radix-scroll-area-viewport]>div]:!block"
+                    className="min-h-0 flex-1 [&_[data-radix-scroll-area-viewport]>div]:!block"
                   >
-                    <div className="space-y-6 h-[10rem]">
+                    {/* One centred reading column: wide enough for surfaces, capped when expanded. */}
+                    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-5">
                       {messages
                         .filter(
                           (message) =>
@@ -896,11 +897,16 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
                         )
                         .map(renderMessage)}
                       {isLoading && (
-                        <div className="flex items-start gap-3 animate-in slide-in-from-bottom-2 duration-300">
-                          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[#07004D] font-quicksand text-sm font-bold text-white">
-                            S
+                        <div className="animate-in slide-in-from-bottom-2 duration-300">
+                          <div className="mb-1.5 flex items-center gap-2">
+                            <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-[#07004D] font-quicksand text-xs font-bold text-white dark:bg-violet-500">
+                              S
+                            </div>
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                              SwiftPro Assistant
+                            </span>
                           </div>
-                          <div className="rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                          <div className="py-1">
                             <div className="flex items-center gap-1.5">
                               <span className="h-2 w-2 animate-bounce rounded-full bg-[#07004D]/50 [animation-delay:-0.3s] dark:bg-violet-400"></span>
                               <span className="h-2 w-2 animate-bounce rounded-full bg-[#07004D]/50 [animation-delay:-0.15s] dark:bg-violet-400"></span>
@@ -1018,7 +1024,7 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
                 )}
 
                 {/* Input Area */}
-                <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+                <div className="shrink-0 border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
                   {isDragOver && (
                     <div className="mb-3 p-4 border-2 border-dashed border-blue-400 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-center">
                       <div className="flex flex-col items-center gap-2">
@@ -1030,71 +1036,73 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
                     </div>
                   )}
 
-                  <div className="flex gap-3 items-end">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => fileInputRef.current?.click()}
-                          disabled={isLoading}
-                          aria-label="Attach a file"
-                          className="h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-slate-500 hover:border-[#07004D]/40 hover:bg-[#07004D]/5 hover:text-[#07004D] dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-violet-300 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <Paperclip className="h-5 w-5" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Attach a file</p>
-                      </TooltipContent>
-                    </Tooltip>
+                  {/* Composer: one rounded field, text on top, actions underneath. */}
+                  <div className="mx-auto w-full max-w-3xl rounded-2xl border border-slate-300 bg-white shadow-sm transition-colors focus-within:border-[#07004D] focus-within:ring-2 focus-within:ring-[#07004D]/15 dark:border-slate-700 dark:bg-slate-900 dark:focus-within:border-violet-400 dark:focus-within:ring-violet-400/20">
+                    <textarea
+                      ref={inputRef}
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      onKeyDown={handleKeyPress}
+                      placeholder={placeholder}
+                      disabled={isLoading}
+                      rows={1}
+                      className="block w-full resize-none overflow-y-auto bg-transparent px-4 pb-1 pt-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-100 dark:placeholder:text-slate-500"
+                      style={{
+                        height: "auto",
+                        minHeight: "44px",
+                        maxHeight: "160px",
+                      }}
+                      onInput={(e) => {
+                        const target = e.target as HTMLTextAreaElement;
+                        target.style.height = "auto";
+                        target.style.height =
+                          Math.min(target.scrollHeight, 160) + "px";
+                      }}
+                    />
 
-                    <div className="flex-1 relative">
-                      <textarea
-                        ref={inputRef}
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        onKeyDown={handleKeyPress}
-                        placeholder={placeholder}
-                        disabled={isLoading}
-                        rows={1}
-                        className="w-full min-h-[44px] max-h-[120px] resize-none pr-12 py-3 px-4 border border-slate-300 focus:border-[#07004D] rounded-xl bg-white dark:bg-slate-800 dark:border-slate-600 dark:focus:border-violet-400 text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07004D]/20 dark:focus-visible:ring-violet-400/30 disabled:cursor-not-allowed disabled:opacity-50 overflow-y-auto transition-all duration-200"
-                        style={{
-                          height: "auto",
-                          minHeight: "44px",
-                          maxHeight: "120px",
-                        }}
-                        onInput={(e) => {
-                          const target = e.target as HTMLTextAreaElement;
-                          target.style.height = "auto";
-                          target.style.height =
-                            Math.min(target.scrollHeight, 120) + "px";
-                        }}
-                      />
+                    <div className="flex items-center justify-between px-2 pb-2">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isLoading}
+                            aria-label="Attach a file"
+                            className="h-8 w-8 rounded-lg text-slate-500 transition-colors hover:bg-[#07004D]/5 hover:text-[#07004D] disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-violet-300"
+                          >
+                            <Paperclip className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Attach a file</p>
+                        </TooltipContent>
+                      </Tooltip>
+
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            onClick={() => handleSendMessage()}
+                            disabled={
+                              (!inputValue.trim() &&
+                                attachedFiles.length === 0) ||
+                              isLoading
+                            }
+                            size="icon"
+                            aria-label="Send message"
+                            className="h-8 w-8 rounded-lg bg-[#07004D] transition-colors hover:bg-[#0a0668] disabled:bg-slate-200 dark:bg-violet-500 dark:hover:bg-violet-400 dark:disabled:bg-slate-800"
+                          >
+                            <Send className="h-4 w-4 text-white" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>
+                            {isLoading ? "Sending..." : "Send message (Enter)"}
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
                     </div>
-
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          onClick={() => handleSendMessage()}
-                          disabled={
-                            (!inputValue.trim() &&
-                              attachedFiles.length === 0) ||
-                            isLoading
-                          }
-                          size="icon"
-                          className="bg-[#07004D] hover:bg-[#0a0668] disabled:bg-slate-300 dark:disabled:bg-slate-700 rounded-xl h-11 w-11 shadow-md shadow-[#07004D]/20 hover:shadow-lg transition-all duration-200 disabled:shadow-none"
-                        >
-                          <Send className="h-5 w-5 text-white" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>
-                          {isLoading ? "Sending..." : "Send message (Enter)"}
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
                   </div>
 
                   <input

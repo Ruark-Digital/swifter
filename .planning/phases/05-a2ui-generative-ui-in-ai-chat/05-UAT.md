@@ -3,7 +3,7 @@ status: testing
 phase: 05-a2ui-generative-ui-in-ai-chat
 source: [05-VERIFICATION.md]
 started: 2026-12-07T13:35:16Z
-updated: 2026-12-07T14:15:44Z
+updated: 2026-12-07T14:29:34Z
 ---
 
 ## Current Test
@@ -42,9 +42,8 @@ result: [pending]
 
 ### 7. Visual look in the chat bubble
 expected: The contract table, confirm card and dashboard chart look right inside the chat bubble, in light and dark mode.
-result: issue
-reported: "Mocked browser run (src/e2e/ai-chat-a2ui.e2e.spec.ts): at the widget's default width the contract table is clipped on the right. Vendor is cut off and Value and Term are out of view. The wrapper scrolls horizontally (overflow-auto) but shows no cue. Confirm card and dark mode look fine."
-severity: minor
+result: pass
+note: "First mocked run found the contract table clipped in the 75%-wide bubble. Fixed by the full-width chat layout (assistant replies unbubbled, 480px panel, sticky first column, edge fade). Re-run: Value visible at default width, all columns fit when expanded, dark mode legible. Screenshots in test-results/a2ui-screens/."
 
 ### 8. Accept the pre-existing mcp test failure
 expected: Accept 569/570 (test/contract-attachments.test.js multipart on Node 22, unchanged by Phase 5) with the override YAML in 05-VERIFICATION.md, or fix it.
@@ -57,30 +56,23 @@ result: [pending]
 ## Summary
 
 total: 9
-passed: 0
-issues: 1
+passed: 1
+issues: 0
 pending: 8
 skipped: 0
 blocked: 0
 
 ## Gaps
 
-- truth: "Surfaces look right inside the chat bubble"
-  status: failed
-  reason: "Contract table is clipped at the default widget width; Value and Term columns need a horizontal scroll with no visual cue"
-  severity: minor
-  test: 7
-  artifacts: [src/components/layouts/AIChatWidget/a2ui/catalog.tsx, src/components/ui/table.tsx]
-  missing: []
 
 ## Mocked browser run (2026-12-07)
 
-`src/e2e/ai-chat-a2ui.e2e.spec.ts`, Chromium, 7/7 pass. Auth, REST and the chat endpoint are mocked and the chat replies replay the golden SSE fixtures. This covers the client side only. The live parts of tests 1-6 (real model, real writes, server TTL, ChatLog) stay pending.
+`src/e2e/ai-chat-a2ui.e2e.spec.ts`, Chromium, 8/8 pass (after the layout change). Auth, REST and the chat endpoint are mocked and the chat replies replay the golden SSE fixtures. This covers the client side only. The live parts of tests 1-6 (real model, real writes, server TTL, ChatLog) stay pending.
 
 - Test 1 (client side): table renders under the markdown answer with fixture values, no 24-hex ids, no console errors.
 - Test 2 (client side): Confirm and Cancel send `userAction` with `context: {fingerprint}` only and `messages: []`, with no tool name or args. The card shows Confirmed or Cancelled and both buttons disable.
 - Test 3 (client side): a card past `expiresAt` has disabled buttons, and a forced click sends nothing.
 - WR-03: a 200 JSON `AI_UNAVAILABLE` reply shows the action error text and re-enables Confirm.
 - Test 5 (client side): a markdown-only answer renders bold and a list with no table and no console errors.
-- Test 7: screenshots in light and dark mode; see the issue above.
+- Test 7 / layout: the surface spans the reply column; a wider table fades at the right edge and scrolls to its last column; expanded, all columns fit. Light and dark screenshots.
 - Pre-existing, not Phase 5: React warns `Invalid DOM property stroke-width` from RoleBasedDashboard StatsCard; the spec ignores it.

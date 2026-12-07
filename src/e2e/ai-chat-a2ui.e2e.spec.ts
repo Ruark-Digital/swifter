@@ -298,6 +298,40 @@ test.describe("Phase 5 A2UI surfaces in the AI chat", () => {
     expect(errors).toEqual([]);
   });
 
+  test("Layout: the table fits the reply column and wide tables scroll with a cue", async ({ page }) => {
+    const errors = collectConsoleErrors(page);
+    await setup(page, async (_body, route) => {
+      await fulfillSse(route, sse(CONTRACT_LIST_SSE, content("Here are your **contracts**."), done()));
+    });
+    await openAndAsk(page, "show my contracts");
+    const surfaces = page.getByTestId("a2ui-surfaces");
+    await expect(surfaces.getByText("Contracts (1)")).toBeVisible({ timeout: 60_000 });
+
+    // The surface spans the reply column rather than a narrow bubble.
+    const panel = await page.locator("[data-chat-message='ai']").last().boundingBox();
+    const surface = await surfaces.boundingBox();
+    expect(panel && surface && surface.width / panel.width).toBeGreaterThan(0.95);
+
+    // Default width: if columns overflow, the right edge fades and the table scrolls to Term.
+    const scroller = surfaces.locator(".overflow-x-auto").first();
+    const overflows = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    if (overflows) {
+      await expect(surfaces.getByTestId("a2ui-table-more")).toBeAttached();
+      await scroller.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+      await expect(surfaces.getByTestId("a2ui-table-more")).toHaveCount(0);
+    }
+    await page.screenshot({ path: `${SCREENSHOTS}/contract-table-scrolled.png` });
+
+    // Expanded panel: the whole table fits with no horizontal scroll.
+    await page.locator("button:has(svg.lucide-expand)").click();
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+      .toBe(true);
+    await expect(surfaces.getByTestId("a2ui-table-more")).toHaveCount(0);
+    await page.screenshot({ path: `${SCREENSHOTS}/contract-table-expanded.png` });
+    expect(errors).toEqual([]);
+  });
+
   test("UAT 7: surfaces in dark mode (screenshots)", async ({ page }) => {
     await setup(
       page,

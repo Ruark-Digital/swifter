@@ -106,7 +106,7 @@ const waitForIdle = () =>
   );
 
 // The chat bubble holding `node`.
-const bubbleOf = (node: HTMLElement) => node.closest(".rounded-2xl") as HTMLElement;
+const bubbleOf = (node: HTMLElement) => node.closest("[data-chat-message]") as HTMLElement;
 
 beforeAll(() => {
   // jsdom lacks scrollIntoView; the widget auto-scrolls on new messages.
