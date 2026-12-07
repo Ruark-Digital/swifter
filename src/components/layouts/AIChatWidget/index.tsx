@@ -396,14 +396,19 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
     [handleFileSelect]
   );
 
-  const handleSendMessage = async (overrideText?: string) => {
+  // includeAttachments: false sends only the text and leaves the composer's
+  // files waiting (a surface action must not upload them).
+  const handleSendMessage = async (
+    overrideText?: string,
+    { includeAttachments = true }: { includeAttachments?: boolean } = {}
+  ) => {
     const baseText = overrideText ?? inputValue;
-    if ((!baseText.trim() && attachedFiles.length === 0) || isLoading) return;
+    const filesToSend = includeAttachments ? [...attachedFiles] : [];
+    if ((!baseText.trim() && filesToSend.length === 0) || isLoading) return;
 
     const messageContent = baseText.trim();
-    const filesToSend = [...attachedFiles];
     if (overrideText === undefined) setInputValue("");
-    setAttachedFiles([]);
+    if (includeAttachments) setAttachedFiles([]);
 
     // Lightweight metadata shown on the user's message bubble; the raw bytes
     // are encoded lazily below, only for the outbound request.
@@ -567,7 +572,7 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
         return;
       }
       if (isLoading) throw new Error("A reply is still streaming");
-      await handleSendMessage(text);
+      await handleSendMessage(text, { includeAttachments: false });
       return;
     }
     if (!onUserAction) throw new Error("User actions are not supported");

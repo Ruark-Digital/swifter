@@ -277,4 +277,29 @@ describe("AIChatWidget non-write surface actions (D-10)", () => {
     expect(onStreamMessage).toHaveBeenCalledTimes(1);
     expect(userAction).not.toHaveBeenCalled();
   });
+
+  it("sends only the action text and leaves the composer's attachments waiting", async () => {
+    const createObjectURL = vi.fn(() => "blob:notes");
+    const revokeObjectURL = vi.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    const { onStreamMessage } = renderAndAsk(
+      actionSurface({ name: "open_contract", userMessage: "Open contract AIGCON003" }),
+      vi.fn(() => Promise.resolve())
+    );
+    await screen.findByRole("button", { name: "Open" });
+    await waitForIdle();
+
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["draft"], "notes.txt", { type: "text/plain" });
+    fireEvent.change(fileInput, { target: { files: [file] } });
+    expect(await screen.findByText("notes.txt")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+
+    await waitFor(() => expect(onStreamMessage).toHaveBeenCalledTimes(2));
+    expect(onStreamMessage.mock.calls[1][0]).toBe("Open contract AIGCON003");
+    expect(onStreamMessage.mock.calls[1][1]).toBeUndefined();
+    await waitForIdle();
+    expect(screen.getByText("notes.txt")).toBeInTheDocument();
+  });
 });
