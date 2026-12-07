@@ -132,7 +132,8 @@ describe("A2uiSurface catalog renderer", () => {
         inert: false,
       }
     );
-    render(<A2uiSurface surface={surface} />);
+    // Buttons are enabled only with an action handler (05-07).
+    render(<A2uiSurface surface={surface} onAction={vi.fn()} />);
 
     expect(screen.getByText("Confirm: Contracts invoice approve")).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "approved" })).toBeInTheDocument();

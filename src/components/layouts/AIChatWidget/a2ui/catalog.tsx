@@ -36,6 +36,8 @@ export interface CatalogContext {
   resolveBoolean(value: unknown): boolean;
   resolveBinding(value: unknown): unknown;
   renderChild(id: unknown): React.ReactNode;
+  // True while a click is pending, after expiry, or with no action handler.
+  inert: boolean;
   onAction?(component: A2uiComponent): void;
 }
 
@@ -150,14 +152,14 @@ const buttonLabel = ({ component, ctx }: CatalogProps): string => {
 
 const ButtonView = (props: CatalogProps) => {
   const { component, ctx } = props;
-  const { onAction } = ctx;
+  const disabled = ctx.inert || ctx.resolveBoolean(component.disabled);
   return (
     <Button
       type="button"
       size="sm"
       variant={pick(BUTTON_VARIANT, component.variant, "default")}
-      disabled={ctx.resolveBoolean(component.disabled)}
-      onClick={onAction ? () => onAction(component) : undefined}
+      disabled={disabled}
+      onClick={disabled ? undefined : () => ctx.onAction?.(component)}
     >
       {buttonLabel(props)}
     </Button>
