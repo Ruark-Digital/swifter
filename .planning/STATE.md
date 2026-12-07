@@ -2,6 +2,7 @@
 
 **Milestone:** v1.0 — Phase-2 QA + BE-Gap Remediation
 **Current phase:** Phase 3 (FE Cleanup & Hardening) — Phases 1 & 2 largely shipped incrementally
+Phase 5 (A2UI Generative UI in AI Chat): planned, 9 plans in 5 waves, ready to execute (2026-12-07).
 Last activity: 2026-10-06 - Completed quick task 261006-vot: wired the view-only MSA Analytics/KPI/Compliance/Payment Summary tabs (now BE-unblocked in docs.json v2.3.0). #102 view-only Contracts list was already on base (ab8b4c67b); #104 projects/business-division still BE-blocked.
 
 ## Status
@@ -13,6 +14,12 @@ Brownfield app under incremental remediation. Much of Phase 1 (BE-unblocked FE g
 - GSD is the default workflow (CLAUDE.md §0). Quick-task mode is the common case.
 - PRs target `fix/phase2-bug-fixes`; `main` is dead.
 - FE absorbs BE field-name drift via dual-read where the spec is ambiguous.
+
+## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 5 added (2026-12-07): A2UI Generative UI in AI Chat — A2UI surfaces built from tool results in the backend `mcp` chat service, rendered from a shadcn catalog in the AI chat widget, with confirm cards wired to the server write gate.
 
 ## Blockers/Concerns
 
