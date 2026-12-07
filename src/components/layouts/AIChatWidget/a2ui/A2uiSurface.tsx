@@ -9,33 +9,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { resolvePointer } from "./resolvePointer";
 import { hasOwn, type SurfaceState } from "./surfaceStore";
 
 // Surface data is untrusted: every string is rendered as a React text child.
 // Props are picked explicitly (never spread), no raw HTML, no evaluation.
 
-const FORBIDDEN_SEGMENTS = new Set(["__proto__", "constructor", "prototype"]);
-
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-
-// Walk a JSON Pointer through own properties only.
-const lookupPath = (model: Record<string, unknown>, pointer: string): unknown => {
-  if (!pointer.startsWith("/")) return undefined;
-  let current: unknown = model;
-  for (const segment of pointer.slice(1).split("/")) {
-    if (FORBIDDEN_SEGMENTS.has(segment)) return undefined;
-    if (typeof current !== "object" || current === null) return undefined;
-    if (!hasOwn(current, segment)) return undefined;
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return current;
-};
 
 // A literal value, or `{"@path": "/pointer"}` resolved against the data model.
 const resolveValue = (value: unknown, model: Record<string, unknown>): unknown => {
   if (isPlainObject(value) && typeof value["@path"] === "string") {
-    return lookupPath(model, value["@path"]);
+    return resolvePointer(model, value["@path"]);
   }
   return value;
 };
