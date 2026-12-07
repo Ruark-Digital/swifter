@@ -362,13 +362,18 @@ export function summarizeSurface(payload) {}                   // -> {tool, surf
 | A5 | Plain-text `Text` (no Markdown) is acceptable even though the basic-catalog Text "supports simple Markdown" | Catalog | It is our own catalog, so there is no conformance issue |
 | A6 | `@a2ui/react` bundle/DOM drawbacks are judged from package metadata and README, not measured in this app | Summary | The renderer decision could be revisited with a spike |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **userAction reply: deterministic or LLM?** Deterministic text is recommended (cheap, no new injection surface). The alternative is to append the tool result to history and call `streamFinalResponse` (tools-less) for a narrative.
+   RESOLVED: fixed server text, no LLM call (assumption A-01 → 05-06 `USER_ACTION_REPLIES`; the FE streams it as content in 05-07).
 2. **Dashboard raw shapes.** The 17 `getPortfolioDashboard*` routes live in another service (the `origin/dev` tree has none). Capture real fixtures (the `test/contract-sweep/harvest.mjs` tooling exists) before planning slice 2. Recommendation: build slice 2 on the refactored `emitFlattened` entries so no shape knowledge is duplicated.
+   RESOLVED: 05-08 Task 1 is a capture checkpoint for four real dashboard bodies (resume "fixtures saved", or "use-mocks" to transcribe the FE Playwright mocks) (assumption A-02). The builder parses the `- path: value` lines that `formatDashboardResponse` already emits (`ctx.formatted`), which reuses the `emitFlattened` shape knowledge without refactoring it or duplicating it.
 3. **Readable record names in the confirm card.** The gate only knows ids plus the body. "Approve invoice INV-0042" needs a lookup or a per-tool label map. Recommendation for slice 1: a humanized action label plus body values, with the model text above naming the record.
+   RESOLVED: humanized action label plus the gated body values; no record lookup (assumption A-03 → 05-04 `humanizeToolName`, `confirmValueRows`).
 4. **Schema conformance test.** Should BE tests validate against the vendored v1.0 `agent_to_renderer.json` with `ajv` plus a hand-written `swiftpro.tech:chat/v1` catalog schema? This adds a devDependency and a catalog file. The structural validator is enough for slice 1.
+   RESOLVED: structural validation in code, no ajv and no vendored schema (assumption A-04 → 05-01 `validateA2uiMessages`; FE reducer checks in 05-05).
 5. **Backend PR targets.** The FE goes to `fix/phase2-bug-fixes`. The mcp changes presumably go to `mcp` and the ChatLog DTO/model to `dev` in `swifter-backend`. Confirm with the user. Deploy order: the API DTO first, or the mcp `surfaces` field is silently stripped (harmless).
+   RESOLVED (user decision): chat-service PR `feat/a2ui-surfaces` (from origin/mcp) → `mcp`; ChatLog PR `feat/chatlog-surfaces` (from origin/dev) → `dev`; FE PR → `fix/phase2-bug-fixes`. Ship the ChatLog change before or together with mcp; if mcp deploys first the `surfaces` field is dropped harmlessly. Recorded in 05-01, 05-03 and 05-09.
 
 ## Sources
 
