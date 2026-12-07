@@ -13,6 +13,8 @@ import { useToken, useUser } from "@/store/authSlice";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useToast } from "@/components/ui/use-toast";
 import { downloadBase64File } from "@/lib/utils";
+import { parseMcpStream } from "@/lib/parseMcpStream";
+import type { A2uiEventPayload } from "@/components/layouts/AIChatWidget/a2ui/surfaceStore";
 import { config } from "@/config";
 
 // Chat (MCP) origin tracks the active API environment (bug/staging/prod).
@@ -118,6 +120,7 @@ const AssistantWidget: React.FC<{
     attachments: ChatAttachment[] | undefined,
     onDelta: (partial: string) => void,
     onTool?: (phase: "start" | "end", tool: string) => void,
+    onSurface?: (payload: A2uiEventPayload) => void,
   ) => Promise<void>;
   onReset: () => Promise<void>;
 }> = (props) => {
@@ -174,78 +177,6 @@ function App() {
     return response;
   };
 
-  // Parse the MCP integration server's named-event SSE stream.
-  const parseMcpStream = async (
-    response: Response,
-    onContent: (text: string) => void,
-    onTool?: (phase: 'start' | 'end', tool: string) => void,
-    onDocument?: (doc: {
-      filename: string;
-      contentType: string;
-      contentBase64: string;
-      size: number;
-    }) => void
-  ) => {
-    const reader = response.body?.getReader();
-    if (!reader) {
-      const data = await response.json();
-      const direct = data?.choices?.[0]?.message?.content ?? '';
-      if (direct) onContent(direct);
-      return;
-    }
-
-    const decoder = new TextDecoder();
-    let buffer = '';
-    let currentEvent = '';
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() ?? '';
-
-      for (const line of lines) {
-        if (line.startsWith('event:')) {
-          currentEvent = line.slice(6).trim();
-          continue;
-        }
-        if (!line.startsWith('data:')) continue;
-        const raw = line.slice(5).trim();
-        if (!raw || raw === '[DONE]') continue;
-        let p: any;
-        try { p = JSON.parse(raw); } catch { continue; }
-
-        switch (currentEvent) {
-          case 'content':
-            if (typeof p.content === 'string') onContent(p.content);
-            break;
-          case 'tool_start':
-          case 'tool_cached':
-            if (p.tool) onTool?.('start', p.tool);
-            break;
-          case 'tool_result':
-          case 'tool_error':
-            if (p.tool) onTool?.('end', p.tool);
-            break;
-          case 'document_ready':
-            // Binary export (PDF/DOCX) arrives inline as base64, ahead of the
-            // AI's text reply. Hand the whole payload to the caller to decode
-            // and deliver — the parser itself stays side-effect free.
-            if (typeof p.contentBase64 === 'string' && p.filename) {
-              onDocument?.({
-                filename: p.filename,
-                contentType: p.contentType,
-                contentBase64: p.contentBase64,
-                size: p.size,
-              });
-            }
-            break;
-        }
-      }
-    }
-  };
-
   const handleAIChatMessage = async (
     message: string,
     attachments?: ChatAttachment[]
@@ -264,7 +195,8 @@ function App() {
     message: string,
     attachments: ChatAttachment[] | undefined,
     onDelta: (partial: string) => void,
-    onTool?: (phase: 'start' | 'end', tool: string) => void
+    onTool?: (phase: 'start' | 'end', tool: string) => void,
+    onSurface?: (payload: A2uiEventPayload) => void
   ): Promise<void> => {
     try {
       const response = await postChat(message, true, attachments);
@@ -284,7 +216,7 @@ function App() {
             variant: 'destructive',
           });
         }
-      });
+      }, onSurface);
     } catch (error) {
       console.error('AI Chat Stream Error:', error);
       throw new Error('Failed to stream AI response');

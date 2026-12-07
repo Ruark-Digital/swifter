@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useCallback,
   useMemo,
+  useReducer,
 } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,6 +35,12 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useUser } from "@/store/authSlice";
 import { getNavigationForRole } from "@/lib/navigation";
 import MessageContainer from "./components/MessageContainer";
+import {
+  initialSurfaceStore,
+  selectSurfacesByMessage,
+  surfaceStoreReducer,
+  type A2uiEventPayload,
+} from "./a2ui/surfaceStore";
 
 interface FileAttachment {
   id: string;
@@ -62,7 +69,8 @@ interface AIChatWidgetProps {
     message: string,
     attachments: ChatAttachment[] | undefined,
     onDelta: (partial: string) => void,
-    onTool?: (phase: "start" | "end", tool: string) => void
+    onTool?: (phase: "start" | "end", tool: string) => void,
+    onSurface?: (payload: A2uiEventPayload) => void
   ) => Promise<void>;
   onReset?: () => Promise<void>;
   apiEndpoint?: string;
@@ -187,6 +195,16 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
     createWelcomeMessage(welcomeMessage),
   ]);
   const [customIsLoading, setCustomIsLoading] = useState(false);
+  // A2UI surfaces live beside the messages, keyed by surfaceId, each tagged
+  // with the assistant message that created it.
+  const [surfaceStore, dispatchSurfaces] = useReducer(
+    surfaceStoreReducer,
+    initialSurfaceStore
+  );
+  const surfacesByMessage = useMemo(
+    () => selectSurfacesByMessage(surfaceStore),
+    [surfaceStore]
+  );
 
   useEffect(() => {
     setCustomMessages((prev) => {
@@ -208,6 +226,7 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
           if (onReset) await onReset();
           setCustomMessages([createWelcomeMessage(welcomeMessage)]);
           setActiveTools([]);
+          dispatchSurfaces({ type: "reset" });
         } catch (error) {
           console.error("AI Chat reset failed:", error);
         }
@@ -436,6 +455,13 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
                   ? [...prev, tool]
                   : prev.filter((t) => t !== tool)
               );
+            },
+            (payload) => {
+              dispatchSurfaces({
+                type: "apply",
+                messageId: aiMessageId,
+                messages: payload.messages,
+              });
             }
           );
         } catch (error) {
@@ -586,9 +612,10 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
         timestamp={message.timestamp}
         referencedMessage={message.referencedMessage}
         attachments={message.attachments}
+        surfaces={surfacesByMessage[message.id]}
       />
     );
-  }, []);
+  }, [surfacesByMessage]);
 
   return (
     <TooltipProvider>
@@ -779,7 +806,8 @@ const AIChatWidget: React.FC<AIChatWidgetProps> = ({
                           (message) =>
                             !isLoading ||
                             message.content.trim() !== '' ||
-                            (message.attachments?.length ?? 0) > 0
+                            (message.attachments?.length ?? 0) > 0 ||
+                            (surfacesByMessage[message.id]?.length ?? 0) > 0
                         )
                         .map(renderMessage)}
                       {isLoading && (

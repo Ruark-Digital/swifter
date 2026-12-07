@@ -6,6 +6,8 @@ import rehypeRaw from "rehype-raw";
 import { cn } from "@/lib/utils";
 import { Bot, User, CheckCircle2, Quote, Paperclip } from "lucide-react";
 import "@/assets/highlight-github.css";
+import { A2uiSurface } from "../a2ui/A2uiSurface";
+import type { SurfaceState } from "../a2ui/surfaceStore";
 
 export interface ReferencedMessage {
   id: string;
@@ -27,6 +29,7 @@ export interface MessageContainerProps {
   timestamp: Date;
   referencedMessage?: ReferencedMessage;
   attachments?: MessageAttachment[];
+  surfaces?: SurfaceState[];
   className?: string;
 }
 
@@ -54,6 +57,7 @@ const MessageContainer: React.FC<MessageContainerProps> = memo(({
   timestamp,
   referencedMessage,
   attachments,
+  surfaces,
   className,
 }) => {
   const isUser = sender === "user";
@@ -301,6 +305,15 @@ const MessageContainer: React.FC<MessageContainerProps> = memo(({
             {content}
           </ReactMarkdown>
         </div>}
+
+        {/* A2UI surfaces, under the markdown */}
+        {surfaces?.length ? (
+          <div className="mt-3 space-y-3" data-testid="a2ui-surfaces">
+            {surfaces.map((surface) => (
+              <A2uiSurface key={surface.surfaceId} surface={surface} />
+            ))}
+          </div>
+        ) : null}
 
         {/* Message metadata */}
         <div
