@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Bot, User, CheckCircle2, Quote, Paperclip } from "lucide-react";
 import "@/assets/highlight-github.css";
 import { A2uiSurface } from "../a2ui/A2uiSurface";
+import { SurfaceErrorBoundary } from "../a2ui/SurfaceErrorBoundary";
 import type { SurfaceState } from "../a2ui/surfaceStore";
 
 export interface ReferencedMessage {
@@ -310,7 +311,9 @@ const MessageContainer: React.FC<MessageContainerProps> = memo(({
         {surfaces?.length ? (
           <div className="mt-3 space-y-3" data-testid="a2ui-surfaces">
             {surfaces.map((surface) => (
-              <A2uiSurface key={surface.surfaceId} surface={surface} />
+              <SurfaceErrorBoundary key={surface.surfaceId}>
+                <A2uiSurface surface={surface} />
+              </SurfaceErrorBoundary>
             ))}
           </div>
         ) : null}
