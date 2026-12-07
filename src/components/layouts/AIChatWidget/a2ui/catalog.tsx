@@ -50,11 +50,17 @@ export interface CatalogProps {
 const pick = <V,>(map: Record<string, V>, key: unknown, fallback: V): V =>
   typeof key === "string" && hasOwn(map, key) ? map[key] : fallback;
 
+// Repeated ids are dropped, so a child listed twice renders once and nested
+// repeats cannot fan out into an exponential render.
 const containerChildren = (component: A2uiComponent): string[] =>
   Array.isArray(component.children)
-    ? component.children
-        .slice(0, MAX_CHILDREN)
-        .filter((id): id is string => typeof id === "string")
+    ? Array.from(
+        new Set(
+          component.children
+            .slice(0, MAX_CHILDREN)
+            .filter((id): id is string => typeof id === "string")
+        )
+      )
     : [];
 
 // Ids a component renders through ctx.renderChild, in order.

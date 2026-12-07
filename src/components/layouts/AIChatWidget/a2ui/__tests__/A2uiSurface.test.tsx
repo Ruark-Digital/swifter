@@ -193,6 +193,31 @@ describe("A2uiSurface catalog renderer", () => {
     expect(screen.getAllByText("once")).toHaveLength(1);
   });
 
+  it("renders a child listed twice by the same container once", () => {
+    const surface = surfaceFrom([
+      { id: "root", component: "Column", children: ["a", "a", "b", "a"] },
+      text("a", "repeated"),
+      text("b", "single"),
+    ]);
+    render(<A2uiSurface surface={surface} />);
+
+    expect(screen.getAllByText("repeated")).toHaveLength(1);
+    expect(screen.getAllByText("single")).toHaveLength(1);
+  });
+
+  it("does not fan out nested Columns that repeat their child", () => {
+    const components = Array.from({ length: 6 }, (_, i) => ({
+      id: i === 0 ? "root" : `c${i}`,
+      component: "Column",
+      children: Array.from({ length: 50 }, () => (i === 5 ? "leaf" : `c${i + 1}`)),
+    }));
+    const surface = surfaceFrom([...components, text("leaf", "leaf once")]);
+    const { container } = render(<A2uiSurface surface={surface} />);
+
+    expect(container.querySelectorAll("div.flex-col")).toHaveLength(6);
+    expect(screen.getAllByText("leaf once")).toHaveLength(1);
+  });
+
   it("renders at most 12 levels of nested Columns", () => {
     const components = Array.from({ length: 20 }, (_, i) => ({
       id: i === 0 ? "root" : `c${i}`,
