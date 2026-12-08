@@ -1642,7 +1642,7 @@ const CollaborationToolPage: React.FC = () => {
         <div className="flex min-h-0 flex-1">
           <div
             className={cn(
-              "flex-1 max-w-7xl overflow-auto",
+              "flex-1 overflow-auto",
               // On mobile, only show the editor in "document" view; always show
               // it on md+ (side-by-side layout).
               mobileView === "panel" ? "hidden md:block" : "block",
