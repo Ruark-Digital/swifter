@@ -28,12 +28,19 @@ Milestone scope: incremental remediation of the SwiftPro frontend — closing QA
 - [ ] **ROLE-02**: Users with more than one role can switch their active role from the header; switching re-scopes role-keyed data (dashboard + role-scoped queries)
 - [ ] **ROLE-03**: Create/Edit user dialogs (User + Admin management) assign 1–2 roles enforcing the BE-fixed allowed pairs (approver/evaluator, contract_manager/procurement) and submit `roles: string[]`
 
+### Generative UI in AI Chat (GENUI)
+- [ ] **GENUI-01**: The chat stream carries an `a2ui` SSE event. The FE attaches each surface to its assistant message and renders it under the markdown, from a shadcn catalog only
+- [ ] **GENUI-02**: The backend builds surfaces deterministically from raw tool results through a per-tool builder registry. The model never writes the surface JSON. The first builders are the contract list and the portfolio dashboard
+- [ ] **GENUI-03**: A write tool blocked by the server write gate shows a Confirm/Cancel card. Confirm sends a `userAction` carrying only the pending-action fingerprint, and the server runs the stored call
+- [ ] **GENUI-04**: Rendering fails safe: unknown components are dropped, malformed surfaces fall back to text, and no raw HTML or script reaches the DOM
+- [ ] **GENUI-05**: Surfaces are logged in `ChatLog`. Builders (BE, `node --test`) and the renderer and stream parser (FE, Vitest) have tests
+
 ## v2 Requirements (deferred)
 - [ ] Vendor Personnel tab becomes sole owner of personnel (strip from EditContract edit payload)
 - [ ] Pick-existing-PM-by-id UI once the BE endpoint exists
 
 ## Out of Scope
-- Backend implementation — separate service
+- Backend implementation — separate service (exception: Phase 5 GENUI work on the `swifter-backend` `mcp` chat service, planned here because the feature only works with both sides)
 - Re-architecture / greenfield rewrite — incremental only
 - Solicitation/admin service frontend — tracked separately
 
@@ -47,3 +54,4 @@ Filled by ROADMAP.md.
 | PAR-01 | Phase 1, Phase 2 |
 | HARD-01..03 | Phase 3 |
 | ROLE-01..03 | Phase 4 |
+| GENUI-01..05 | Phase 5 |

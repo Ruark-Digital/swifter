@@ -6,6 +6,10 @@ import rehypeRaw from "rehype-raw";
 import { cn } from "@/lib/utils";
 import { Bot, User, CheckCircle2, Quote, Paperclip } from "lucide-react";
 import "@/assets/highlight-github.css";
+import { A2uiSurface } from "../a2ui/A2uiSurface";
+import { SurfaceErrorBoundary } from "../a2ui/SurfaceErrorBoundary";
+import type { SurfaceState } from "../a2ui/surfaceStore";
+import type { A2uiClientAction } from "../a2ui/buildClientAction";
 
 export interface ReferencedMessage {
   id: string;
@@ -27,6 +31,9 @@ export interface MessageContainerProps {
   timestamp: Date;
   referencedMessage?: ReferencedMessage;
   attachments?: MessageAttachment[];
+  surfaces?: SurfaceState[];
+  // Surface button clicks; without it surface buttons render disabled.
+  onSurfaceAction?: (action: A2uiClientAction) => Promise<void>;
   className?: string;
 }
 
@@ -54,6 +61,8 @@ const MessageContainer: React.FC<MessageContainerProps> = memo(({
   timestamp,
   referencedMessage,
   attachments,
+  surfaces,
+  onSurfaceAction,
   className,
 }) => {
   const isUser = sender === "user";
@@ -236,89 +245,98 @@ const MessageContainer: React.FC<MessageContainerProps> = memo(({
     );
   };
 
-  return (
-    <div
-      className={cn(
-        "flex items-start gap-3 group",
-        isUser ? "justify-end" : "justify-start",
-        className
-      )}
-    >
-      {!isUser && (
-        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[#07004D] font-quicksand text-sm font-bold text-white">
-          S
-        </div>
-      )}
+  const renderAttachments = () =>
+    attachments && attachments.length > 0 ? (
+      <div className={cn("flex flex-wrap gap-2", content ? "mb-2" : "")}>
+        {attachments.map((file) => (
+          <span
+            key={`${file.name}-${file.size}`}
+            className={cn(
+              "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs",
+              isUser
+                ? "border-white/20 bg-white/10 text-white"
+                : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            )}
+          >
+            <Paperclip className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="truncate font-medium">{file.name}</span>
+            {file.size > 0 && (
+              <span className="flex-shrink-0 opacity-70">
+                {formatAttachmentSize(file.size)}
+              </span>
+            )}
+          </span>
+        ))}
+      </div>
+    ) : null;
 
+  const renderMarkdown = () =>
+    content ? (
       <div
         className={cn(
-          "max-w-[75%] min-w-0 break-words rounded-2xl px-4 py-3 text-sm shadow-sm",
-          isUser
-            ? "bg-[#07004D] text-white rounded-br-md"
-            : "bg-slate-50 border border-slate-200 text-slate-900 rounded-bl-md dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
+          "prose prose-sm max-w-none whitespace-normal leading-relaxed",
+          isUser ? "prose-invert" : "dark:prose-invert"
         )}
       >
-        {/* Referenced message */}
-        {renderReferencedMessage()}
-
-        {/* Attachments sent with this message */}
-        {attachments && attachments.length > 0 && (
-          <div className={cn("flex flex-wrap gap-2", content ? "mb-2" : "")}>
-            {attachments.map((file) => (
-              <span
-                key={`${file.name}-${file.size}`}
-                className={cn(
-                  "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs",
-                  isUser
-                    ? "border-white/20 bg-white/10 text-white"
-                    : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                )}
-              >
-                <Paperclip className="h-3.5 w-3.5 flex-shrink-0" />
-                <span className="truncate font-medium">{file.name}</span>
-                {file.size > 0 && (
-                  <span className="flex-shrink-0 opacity-70">
-                    {formatAttachmentSize(file.size)}
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Main message content with markdown support */}
-        {content && <div
-          className={cn(
-            "prose prose-sm max-w-none whitespace-normal leading-relaxed",
-            isUser ? "prose-invert" : ""
-          )}
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[rehypeHighlight, rehypeRaw]}
+          components={markdownComponents}
         >
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeHighlight, rehypeRaw]}
-            components={markdownComponents}
-          >
-            {content}
-          </ReactMarkdown>
-        </div>}
+          {content}
+        </ReactMarkdown>
+      </div>
+    ) : null;
 
-        {/* Message metadata */}
-        <div
-          className={cn(
-            "flex items-center justify-between mt-2 text-xs opacity-70",
-            isUser ? "text-white/70" : "text-slate-500 dark:text-slate-400"
-          )}
-        >
+  // User turn: a compact bubble on the right.
+  if (isUser) {
+    return (
+      <div data-chat-message="user" className={cn("group flex flex-col items-end", className)}>
+        <div className="max-w-[85%] min-w-0 break-words rounded-2xl rounded-br-md bg-[#07004D] px-4 py-2.5 text-sm text-white shadow-sm">
+          {renderReferencedMessage()}
+          {renderAttachments()}
+          {renderMarkdown()}
+        </div>
+        <div className="mt-1 flex items-center gap-1 px-1 text-[11px] text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-slate-500">
           <span>{formatTime(timestamp)}</span>
-          {isUser && <CheckCircle2 className="h-3 w-3 ml-2" />}
+          <CheckCircle2 className="h-3 w-3" />
         </div>
       </div>
+    );
+  }
 
-      {isUser && (
-        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-slate-200 dark:bg-slate-700">
-          <User className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+  // Assistant turn: no bubble, full column width, so A2UI surfaces (tables,
+  // dashboards, confirm cards) get the whole panel instead of a narrow bubble.
+  return (
+    <div data-chat-message="ai" className={cn("group min-w-0", className)}>
+      <div className="mb-1.5 flex items-center gap-2">
+        <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-[#07004D] font-quicksand text-xs font-bold text-white dark:bg-violet-500">
+          S
         </div>
-      )}
+        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+          SwiftPro Assistant
+        </span>
+        <span className="text-[11px] text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-slate-500">
+          {formatTime(timestamp)}
+        </span>
+      </div>
+
+      <div className="min-w-0 break-words text-sm text-slate-900 dark:text-slate-100">
+        {renderReferencedMessage()}
+        {renderAttachments()}
+        {renderMarkdown()}
+
+        {/* A2UI surfaces, under the markdown, at full width */}
+        {surfaces?.length ? (
+          <div className="mt-3 space-y-3" data-testid="a2ui-surfaces">
+            {surfaces.map((surface) => (
+              <SurfaceErrorBoundary key={surface.surfaceId}>
+                <A2uiSurface surface={surface} onAction={onSurfaceAction} />
+              </SurfaceErrorBoundary>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 });

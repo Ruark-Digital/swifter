@@ -1122,7 +1122,7 @@ const AmendmentDetailsSheet: React.FC<AmendmentDetailsSheetProps> = ({
           </Tabs>
         </div>
 
-        {isProjectManager && vendorCanReview && (
+        {isProjectManager && Boolean(owner) && vendorCanReview && (
           <div className="sticky bottom-0 w-full border-t border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-950 p-6">
             <div className="flex gap-6">
               <VendorRejectDialog

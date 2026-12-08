@@ -1,0 +1,10 @@
+{
+  "command": "pnpm exec vitest run src/lib/__tests__/chatUserAction.test.ts -t \"has exactly the userToken, stream, messages and userAction keys\" --reporter=tap-flat",
+  "exitCode": 1,
+  "output": "TAP version 13\n1..5\nnot ok 1 - src/lib/__tests__/chatUserAction.test.ts > buildUserActionRequestBody > has exactly the userToken, stream, messages and userAction keys # time=24.69ms\n    ---\n    error:\n        name: \"AssertionError\"\n        message: \"expected '' to be 'userToken,stream,messages,userAction' // Object.is equality\"\n    at: \"C:/Users/ADEOLA/Documents/GitHub/swifter/.claude/worktrees/epic-heyrovsky-350ae9/src/lib/__tests__/chatUserAction.test.ts:23:41\"\n    actual: \"\"\n    expected: \"userToken,stream,messages,userAction\"\n    ...\nok 2 - src/lib/__tests__/chatUserAction.test.ts > buildUserActionRequestBody > copies only name, surfaceId, sourceComponentId, timestamp and context # SKIP\nok 3 - src/lib/__tests__/chatUserAction.test.ts > buildUserActionRequestBody > sends a context of exactly { fingerprint } # SKIP\nok 4 - src/lib/__tests__/chatUserAction.test.ts > buildUserActionRequestBody > serializes with no tool name, arguments or params # SKIP\nok 5 - src/lib/__tests__/chatUserAction.test.ts > isWriteConfirmAction > is true only for confirm_write and cancel_write # SKIP",
+  "targetTest": "src/lib/__tests__/chatUserAction.test.ts > buildUserActionRequestBody > has exactly the userToken, stream, messages and userAction keys",
+  "targetFile": "src/lib/__tests__/chatUserAction.test.ts",
+  "expected": "top-level keys userToken,stream,messages,userAction",
+  "actual": "empty key list from the signature-only stub",
+  "semanticAssessment": "RED_EVIDENCE_OK (target_test_failed). The target ran and failed on its planned assertion (expected empty key list to be userToken,stream,messages,userAction) because buildUserActionRequestBody is a signature-only stub. No load or syntax error. Unfiltered run of both Task 2 files: 11 failing, 0 passing; widget failures are assertion/query failures (no onUserAction wiring yet); two chatUserAction failures are TypeErrors from destructuring the stub result, not load errors."
+}
