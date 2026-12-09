@@ -1,0 +1,156 @@
+{
+ "baseUrl": "https://staging.swiftpro.tech",
+ "roles": {
+  "cm": {
+   "email": "cm1_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create Change"
+     ],
+     "shot": "cm-create-change",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create Claim"
+     ],
+     "shot": "cm-create-claim",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "RFI"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Issue RFI"
+     ],
+     "shot": "cm-issue-rfi",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "NCR Log"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create NCR"
+     ],
+     "shot": "cm-create-ncr",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Approvers"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Add Approver"
+     ],
+     "shot": "cm-add-approver",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Documents"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Upload Documents"
+     ],
+     "shot": "cm-upload-documents",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Payment Summary"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Update Savings"
+     ],
+     "shot": "cm-update-savings",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1500,
+     "shot": "x-cm-after-check",
+     "dump": true
+    }
+   ]
+  }
+ }
+}

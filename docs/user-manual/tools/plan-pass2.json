@@ -1,0 +1,123 @@
+{
+  "baseUrl": "https://staging.swiftpro.tech",
+  "roles": {
+    "admin": {
+      "email": "admin1_msg@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard/user-management", "clickRole": ["button", "Add User"], "shot": "admin-add-user", "dump": true },
+        { "goto": "/dashboard/user-management", "rowMenu": 3, "shot": "admin-user-actions", "dump": true },
+        { "click": "View User", "shot": "admin-user-details", "dump": true },
+        { "goto": "/dashboard/user-management", "rowMenu": 3 },
+        { "click": "Edit User", "shot": "admin-edit-user", "dump": true },
+        { "goto": "/dashboard/vendor", "clickRole": ["button", "Add Vendor"], "shot": "admin-add-vendor", "dump": true },
+        { "goto": "/dashboard/vendor", "rowMenu": 0, "shot": "admin-vendor-actions", "dump": true },
+        { "click": "View Vendor", "shot": "admin-vendor-detail", "dump": true },
+        { "clickRole": ["tab", "Project Managers"], "shot": "admin-vendor-pms", "dump": true },
+        { "goto": "/dashboard/vendor", "rowMenu": 1 },
+        { "click": "View Vendor", "shot": "x-vendor2", "dump": true },
+        { "clickRole": ["tab", "Project Managers"], "shot": "x-vendor2-pms", "dump": true },
+        { "goto": "/dashboard/vendor", "rowMenu": 7 },
+        { "click": "View Vendor", "shot": "x-vendor8", "dump": true },
+        { "clickRole": ["tab", "Project Managers"], "shot": "x-vendor8-pms", "dump": true },
+        { "goto": "/dashboard/profile", "click": "Company Profile", "shot": "admin-company-profile", "dump": true, "full": true },
+        { "click": "Notification Setting", "shot": "profile-notifications", "dump": true },
+        { "click": "Security settings", "shot": "profile-security", "dump": true },
+        { "goto": "/dashboard/business-divisions", "click": "View", "shot": "admin-division-detail", "dump": true },
+        { "goto": "/dashboard/business-divisions", "shot": "x-divisions-admin", "dump": true },
+        { "goto": "/dashboard", "clickRole": ["button", "Contracts"], "shot": "admin-dashboard-contracts", "dump": true },
+        { "goto": "/dashboard", "clickSel": "header button:has-text('Austin Maxwell')", "shot": "shell-user-menu", "dump": true },
+        { "goto": "/dashboard", "clickRole": ["button", "Toggle theme"], "shot": "shell-theme-menu" },
+        { "goto": "/dashboard", "clickSel": "button:has-text('S') >> nth=-1", "shot": "shell-assistant", "dump": true, "wait": 1000 }
+      ]
+    },
+    "procurement": {
+      "email": "app@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard/solicitation", "clickRole": ["button", "Create Solicitation"], "shot": "proc-create-solicitation-1", "dump": true },
+        { "goto": "/dashboard/solicitation", "clickRole": ["tab", "My Solicitations"], "shot": "proc-my-solicitations", "dump": true },
+        { "rowMenu": 0, "shot": "proc-solicitation-actions", "dump": true },
+        { "click": "View Details", "shot": "proc-solicitation-overview", "dump": true, "wait": 1500 },
+        { "clickRole": ["tab", "Vendor & Proposals"], "shot": "proc-solicitation-vendors", "dump": true },
+        { "clickRole": ["tab", "Evaluation"], "shot": "proc-solicitation-evaluation", "dump": true },
+        { "clickRole": ["tab", "Documents"], "shot": "proc-solicitation-documents", "dump": true },
+        { "clickRole": ["tab", "Questions"], "shot": "proc-solicitation-questions", "dump": true },
+        { "clickRole": ["tab", "Addendums"], "shot": "proc-solicitation-addendums", "dump": true },
+        { "clickRole": ["button", "Create Addendum"], "shot": "proc-create-addendum", "dump": true },
+        { "press": "Escape" },
+        { "clickRole": ["tab", "Vendor & Proposals"] },
+        { "clickSel": "tbody tr >> text=View >> nth=0", "shot": "proc-proposal-details", "dump": true, "wait": 1500 },
+        { "clickRole": ["tab", "Submitted Documents"], "shot": "proc-proposal-documents", "dump": true },
+        { "clickRole": ["tab", "Evaluator Scores"], "shot": "proc-proposal-scores", "dump": true },
+        { "goto": "/dashboard/evaluation", "clickRole": ["button", "Create Evaluation"], "shot": "proc-create-evaluation-1", "dump": true },
+        { "goto": "/dashboard/evaluation", "clickRole": ["tab", "My Evaluations"], "shot": "proc-my-evaluations", "dump": true },
+        { "clickSel": "tbody tr >> text=View >> nth=0", "shot": "proc-evaluation-overview", "dump": true, "wait": 1500 },
+        { "clickRole": ["tab", "Evaluation Groups"], "shot": "proc-evaluation-groups", "dump": true },
+        { "clickRole": ["tab", "Requested Documents"], "shot": "proc-evaluation-documents", "dump": true },
+        { "clickRole": ["tab", "Evaluation Criteria"], "shot": "proc-evaluation-criteria", "dump": true },
+        { "clickRole": ["tab", "Evaluators"], "shot": "proc-evaluation-evaluators", "dump": true },
+        { "clickRole": ["tab", "Bid Comparison"], "shot": "proc-evaluation-bids", "dump": true },
+        { "goto": "/dashboard/vendor", "shot": "proc-vendors2", "dump": true }
+      ]
+    },
+    "cm": {
+      "email": "cm1_msg@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard", "clickRole": ["button", "Analytics"], "shot": "cm-dashboard-analytics", "dump": true, "full": true, "wait": 1500 },
+        { "goto": "/dashboard/project-management", "clickRole": ["button", "Create Project"], "shot": "cm-create-project", "dump": true },
+        { "goto": "/dashboard/project-management", "rowMenu": 0, "shot": "cm-project-actions", "dump": true },
+        { "goto": "/dashboard/contract-management", "clickRole": ["button", "Create Contracts"], "shot": "cm-create-contract-1", "dump": true },
+        { "goto": "/dashboard/contract-management", "clickRole": ["tab", "My Contracts"], "shot": "cm-my-contracts", "dump": true },
+        { "rowMenu": 1, "shot": "cm-contract-actions", "dump": true },
+        { "press": "Escape" },
+        { "click": "Civil and Foundations Installation", "shot": "cm-contract-overview", "dump": true, "wait": 2000 },
+        { "shot": "cm-contract-overview-full", "full": true },
+        { "goto": "/dashboard/msa", "clickRole": ["button", "Create MSA"], "shot": "cm-create-msa-1", "dump": true },
+        { "goto": "/dashboard/msa", "rowMenu": 0, "shot": "cm-msa-actions", "dump": true },
+        { "press": "Escape" },
+        { "click": "Master Service Agreement for Professional Engineering Services", "shot": "cm-msa-overview", "dump": true, "wait": 2000 },
+        { "goto": "/dashboard/business-divisions", "click": "View", "shot": "cm-division-detail", "dump": true }
+      ]
+    },
+    "approver": {
+      "email": "eng@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard/contract-management", "rowMenu": 0, "shot": "appr-contract-actions", "dump": true },
+        { "press": "Escape" },
+        { "click": "Supply of Centrifugal Pump", "shot": "appr-contract-pending", "dump": true, "wait": 2000 },
+        { "shot": "appr-contract-pending-full", "full": true }
+      ]
+    },
+    "evaluator": {
+      "email": "ev1_msg@ruarkdigital.com",
+      "steps": [
+        { "clickSel": "header button:has-text('Approver') >> nth=0", "shot": "shell-role-switcher", "dump": true },
+        { "clickRole": ["menuitem", "Evaluator"], "shot": "eval-landing", "dump": true, "wait": 2500 },
+        { "goto": "/dashboard/evaluation", "shot": "eval-evaluations", "dump": true, "wait": 1500 },
+        { "clickSel": "tbody tr >> nth=0", "shot": "eval-assigned-expanded", "dump": true },
+        { "clickSel": "tbody tr >> text=View >> nth=0", "shot": "eval-group", "dump": true, "wait": 1500 },
+        { "clickSel": "tbody tr >> text=View >> nth=0", "shot": "eval-vendor-documents", "dump": true, "wait": 1500 },
+        { "clickRole": ["tab", "Evaluation Criteria"], "shot": "eval-criteria", "dump": true },
+        { "clickSel": "[data-state='closed'][type='button'] >> nth=0", "shot": "eval-criteria-open", "dump": true },
+        { "clickRole": ["tab", "Pricing Breakdown"], "shot": "eval-pricing", "dump": true },
+        { "goto": "/dashboard/profile", "shot": "eval-profile", "dump": true }
+      ]
+    },
+    "vendor": {
+      "email": "v1_msg@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard", "clickRole": ["button", "Contracts"], "shot": "vendor-dashboard-contracts", "dump": true },
+        { "goto": "/dashboard/invitations", "click": "View Details", "shot": "vendor-invitation-detail", "dump": true },
+        { "goto": "/dashboard/solicitation", "rowMenu": 0, "shot": "vendor-solicitation-actions", "dump": true },
+        { "click": "View Details", "shot": "vendor-solicitation-overview", "dump": true, "wait": 1500 },
+        { "clickRole": ["tab", "Timeline Bid Details"], "shot": "vendor-solicitation-timeline", "dump": true },
+        { "clickRole": ["tab", "Requested Documents"], "shot": "vendor-solicitation-requested", "dump": true },
+        { "clickRole": ["tab", "Questions"], "shot": "vendor-solicitation-questions", "dump": true },
+        { "clickRole": ["tab", "Addendums"], "shot": "vendor-solicitation-addendums", "dump": true },
+        { "clickRole": ["button", "Submit Proposal"], "shot": "vendor-submit-proposal", "dump": true, "wait": 1500 },
+        { "goto": "/dashboard/contract-management", "rowMenu": 1, "shot": "vendor-contract-actions", "dump": true },
+        { "press": "Escape" },
+        { "click": "Power Regulation System Supply", "shot": "vendor-contract-overview", "dump": true, "wait": 2000 }
+      ]
+    }
+  }
+}
