@@ -1,0 +1,775 @@
+{
+ "baseUrl": "https://staging.swiftpro.tech",
+ "roles": {
+  "admin": {
+   "email": "admin1_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "goto": "/dashboard/business-divisions",
+     "clickRole": [
+      "button",
+      "Create Division"
+     ],
+     "shot": "admin-create-division",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/user-management",
+     "rowMenu": 3
+    },
+    {
+     "click": "View User",
+     "shot": "admin-user-details",
+     "dump": true,
+     "wait": 3500
+    },
+    {
+     "goto": "/dashboard/vendor/6a6456c66f58815b1ecc1824",
+     "clickRole": [
+      "button",
+      "Manage Access"
+     ],
+     "shot": "admin-vendor-access",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/vendor/6a6456c66f58815b1ecc1824",
+     "clickRole": [
+      "button",
+      "Edit Profile"
+     ],
+     "shot": "admin-vendor-edit",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard",
+     "clickSel": "main :text-is(\"Contracts\")",
+     "shot": "admin-dashboard-contracts",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "goto": "/dashboard",
+     "clickSel": "text=Austin Maxwell",
+     "shot": "shell-user-menu",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/solicitation",
+     "rowMenu": 0,
+     "shot": "x-admin-sol-actions",
+     "dump": true
+    },
+    {
+     "click": "View Details",
+     "shot": "admin-solicitation-overview",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Vendor & Proposals"
+     ],
+     "shot": "admin-solicitation-vendors",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/project-management",
+     "shot": "x-admin-projects",
+     "dump": true
+    }
+   ]
+  },
+  "cm": {
+   "email": "cm1_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "goto": "/dashboard",
+     "clickSel": "main :text-is(\"Analytics\")",
+     "shot": "cm-dashboard-analytics",
+     "dump": true,
+     "wait": 2500
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "shot": "cm-contract-overview",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Analytics"
+     ],
+     "shot": "cm-contract-analytics",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "KPI"
+     ],
+     "shot": "cm-contract-kpi",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Compliance & Security"
+     ],
+     "shot": "cm-contract-compliance-security",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Documents"
+     ],
+     "shot": "cm-contract-documents",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Amendments"
+     ],
+     "shot": "cm-contract-amendments",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Deliverables"
+     ],
+     "shot": "cm-contract-deliverables",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Payment Summary"
+     ],
+     "shot": "cm-contract-payment-summary",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Rate Sheets"
+     ],
+     "shot": "cm-contract-rate-sheets",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "LEM"
+     ],
+     "shot": "cm-contract-lem",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Invoice"
+     ],
+     "shot": "cm-contract-invoice",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "shot": "cm-contract-change-management",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "shot": "cm-contract-claims",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "RFI"
+     ],
+     "shot": "cm-contract-rfi",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "NCR Log"
+     ],
+     "shot": "cm-contract-ncr-log",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Approvers"
+     ],
+     "shot": "cm-contract-approvers",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Vendor Key Personnel"
+     ],
+     "shot": "cm-contract-vendor-key-personnel",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Vendor’s Reports"
+     ],
+     "shot": "cm-contract-vendor-s-reports",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Clause Library"
+     ],
+     "shot": "cm-contract-clause-library",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Action Log"
+     ],
+     "shot": "cm-contract-action-log",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "goto": "/dashboard/contract-management/6ad94ace6ab0316b74ef6e98",
+     "shot": "cm-pending-overview",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Approvers"
+     ],
+     "shot": "cm-pending-approvers",
+     "dump": true
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Documents"
+     ],
+     "shot": "cm-pending-documents",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/msa/6a6d5bdbcfbedafceac1191d",
+     "clickSel": "main :text-is(\"Linked Contracts\")",
+     "shot": "cm-msa-linked",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/contract-management",
+     "rowMenu": 0,
+     "shot": "cm-pending-actions",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/contract-management",
+     "clickSel": "main :text-is(\"Draft Contracts\")",
+     "shot": "cm-drafts",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "rowMenu": 0,
+     "shot": "cm-draft-actions",
+     "dump": true
+    }
+   ]
+  },
+  "approver": {
+   "email": "eng@ruarkdigital.com",
+   "steps": [
+    {
+     "goto": "/dashboard",
+     "clickSel": "main :text-is(\"Analytics\")",
+     "shot": "appr-dashboard-analytics",
+     "dump": true,
+     "wait": 2500
+    },
+    {
+     "goto": "/dashboard/contract-management/6ad94ace6ab0316b74ef6e98",
+     "shot": "appr-pending",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Documents"
+     ],
+     "shot": "appr-pending-documents",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Amendments"
+     ],
+     "shot": "appr-pending-amendments",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "shot": "appr-pending-change-management",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "shot": "appr-pending-claims",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "shot": "appr-contract",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Amendments"
+     ],
+     "shot": "appr-contract-amendments",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "shot": "appr-contract-change-management",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "shot": "appr-contract-claims",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Invoice"
+     ],
+     "shot": "appr-contract-invoice",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Deliverables"
+     ],
+     "shot": "appr-contract-deliverables",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "goto": "/dashboard/msa",
+     "rowMenu": 0,
+     "shot": "appr-msa-actions",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/msa/6a6d5bdbcfbedafceac1191d",
+     "shot": "appr-msa-detail",
+     "dump": true,
+     "wait": 1500
+    }
+   ]
+  },
+  "evaluator": {
+   "email": "ev1_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "clickSel": "header button:has-text(\"Approver\") >> nth=0"
+    },
+    {
+     "clickRole": [
+      "menuitem",
+      "Evaluator"
+     ],
+     "wait": 2500
+    },
+    {
+     "goto": "/dashboard/evaluation",
+     "wait": 1500
+    },
+    {
+     "clickSel": "tbody tr >> nth=3 >> button >> nth=-1",
+     "shot": "eval-assigned-expanded",
+     "dump": true
+    },
+    {
+     "click": "View",
+     "shot": "eval-group",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "click": "View",
+     "shot": "eval-vendor-documents",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Evaluation Criteria"
+     ],
+     "shot": "eval-criteria",
+     "dump": true
+    },
+    {
+     "clickSel": "main button[aria-expanded=\"false\"] >> nth=0",
+     "shot": "eval-criteria-open",
+     "dump": true
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Pricing Breakdown"
+     ],
+     "shot": "eval-pricing",
+     "dump": true
+    }
+   ]
+  },
+  "vendor": {
+   "email": "v1_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "goto": "/dashboard",
+     "clickSel": "main :text-is(\"Contracts\")",
+     "shot": "vendor-dashboard-contracts",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "goto": "/dashboard/solicitations/6aee2ae3f756e3c9b46d1745/submit-proposal",
+     "click": "Complete Proposal",
+     "shot": "vendor-pricing-dialog",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/solicitations/6aee2ae3f756e3c9b46d1745/submit-proposal",
+     "click": "Upload File",
+     "shot": "vendor-upload-dialog",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/solicitation",
+     "rowMenu": 1
+    },
+    {
+     "click": "View Details",
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "button",
+      "View Proposal"
+     ],
+     "shot": "vendor-view-proposal",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/contract-management/6a6cfa51cfbedafceac0b017",
+     "shot": "vendor-contract-overview",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Compliance & Security"
+     ],
+     "shot": "vendor-contract-compliance-security",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Documents"
+     ],
+     "shot": "vendor-contract-documents",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Amendments"
+     ],
+     "shot": "vendor-contract-amendments",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Deliverables"
+     ],
+     "shot": "vendor-contract-deliverables",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Payment Summary"
+     ],
+     "shot": "vendor-contract-payment-summary",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Rate Sheets"
+     ],
+     "shot": "vendor-contract-rate-sheets",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "LEM"
+     ],
+     "shot": "vendor-contract-lem",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Invoice"
+     ],
+     "shot": "vendor-contract-invoice",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "shot": "vendor-contract-change-management",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "shot": "vendor-contract-claims",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "RFI"
+     ],
+     "shot": "vendor-contract-rfi",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "NCR Log"
+     ],
+     "shot": "vendor-contract-ncr-log",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Vendor’s Reports"
+     ],
+     "shot": "vendor-contract-vendor-s-reports",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "goto": "/dashboard/msa",
+     "shot": "vendor-msa",
+     "dump": true
+    }
+   ]
+  },
+  "pm": {
+   "email": "v1pm_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "shot": "pm-landing",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard",
+     "shot": "pm-dashboard",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "goto": "/dashboard/contract-management",
+     "shot": "pm-contracts",
+     "dump": true
+    },
+    {
+     "rowMenu": 0,
+     "shot": "pm-contract-actions",
+     "dump": true
+    },
+    {
+     "click": "View Details",
+     "shot": "pm-contract-overview",
+     "dump": true,
+     "wait": 2000
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Deliverables"
+     ],
+     "shot": "pm-contract-deliverables",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Invoice"
+     ],
+     "shot": "pm-contract-invoice",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "RFI"
+     ],
+     "shot": "pm-contract-rfi",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "shot": "pm-contract-change-management",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "shot": "pm-contract-claims",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "NCR Log"
+     ],
+     "shot": "pm-contract-ncr-log",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Vendor’s Reports"
+     ],
+     "shot": "pm-contract-vendor-s-reports",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "clickRole": [
+      "tab",
+      "LEM"
+     ],
+     "shot": "pm-contract-lem",
+     "dump": true,
+     "wait": 700
+    },
+    {
+     "goto": "/dashboard/msa",
+     "shot": "pm-msa",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/profile",
+     "shot": "pm-profile",
+     "dump": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,222 @@
+module.exports = [
+  { h1: "4. Procurement Lead" },
+  { p: "As a Procurement Lead you run the sourcing process: you publish solicitations, manage vendors and their questions, set up the evaluation, and award the work." },
+  { table: {
+    widths: [34, 66],
+    head: ["Your menu", "What you do there"],
+    rows: [
+      ["Dashboard", "Counts of solicitations and evaluations, your pending actions and recent activity."],
+      ["Solicitation Management", "Create, publish and manage solicitations, proposals, questions and addendums."],
+      ["Evaluation Management", "Set up evaluations, release proposals to evaluators and compare bids."],
+      ["Vendor Management", "Add vendors and keep their records up to date."],
+      ["Business Divisions", "View your company's divisions and their totals."],
+      ["Profile", "Your personal details, notifications and password."],
+    ],
+  } },
+  { shot: "proc-dashboard", caption: "The Procurement Lead dashboard" },
+
+  { h2: "4.1 The procurement process from start to finish" },
+  { steps: [
+    "**Create and publish a solicitation** (section 4.3).",
+    "**Create its evaluation** with the documents vendors must submit and the scoring criteria (section 4.7). Vendors cannot submit a proposal until this exists.",
+    "**Publish the submission instruction** so vendors know what to send (section 4.8).",
+    "**Answer questions and issue addendums** while the solicitation is open (sections 4.5 and 4.6).",
+    "**Release each evaluation group** once the evaluation start date arrives, so evaluators can see the proposals (section 4.8).",
+    "**Follow the scoring** and compare bids (section 4.8).",
+    "**Award the vendor** from the solicitation (section 4.9).",
+  ] },
+
+  { h2: "4.2 The Solicitations list" },
+  { p: "Click **Solicitation Management**. The **All Solicitations** tab lists every solicitation in your company. **My Solicitations** lists the ones you own or manage." },
+  { shot: "proc-solicitations", caption: "Solicitations, with summary cards and the All Solicitations and My Solicitations tabs" },
+  { p: "A solicitation moves through these statuses:" },
+  { table: {
+    widths: [24, 76],
+    head: ["Status", "Meaning"],
+    rows: [
+      ["Draft", "Still being prepared. Vendors cannot see it."],
+      ["Published", "Live. Vendors can view it, ask questions and submit proposals."],
+      ["Closed", "The submission deadline has passed."],
+      ["Under Evaluation", "Proposals have been released to evaluators and scoring is in progress."],
+      ["Completed", "All evaluators have finished scoring."],
+      ["Awarded", "A vendor has been awarded the work."],
+    ],
+  } },
+  { p: "The **Actions** menu on each row offers:" },
+  { bullets: [
+    "**View Details** opens the solicitation.",
+    "**Edit Solicitation** appears while the solicitation is a Draft.",
+    "**Manage Solicitation** appears on solicitations you do not own. Confirming adds it to your managed list so you can work on it.",
+    "**Delete** removes the solicitation together with its addendums, evaluations and logs. Deleted solicitations can be brought back with **Undelete**.",
+  ] },
+  { shot: "proc-solicitation-actions", caption: "The Actions menu on a solicitation" },
+
+  { h2: "4.3 Creating a solicitation" },
+  { p: "Click **Create Solicitation**. The form has six steps. From step 2 onward you can click **Save as Draft** to stop and come back later." },
+  { shot: "proc-create-solicitation-1", caption: "Create Solicitation, step 1: Basic Information" },
+  { steps: [
+    "**Basic Information.** Enter the **Solicitation Name**, choose the **Solicitation Type** and **Category**, and write a **Description**. **Solicitation ID** is optional. **Estimated Cost** is visible only inside your company. If the category you need is not listed, choose **Create new category**.",
+    "**Timeline & Bid Details.** Choose the **Timezone**, then set the **Submission Deadline** and the **Question Acceptance Deadline**, which must be earlier than the submission deadline. Set **Bid Intent** to **Required** if vendors must confirm they intend to bid, and give a **Bid Intent Deadline**. Set **Visibility** to **Public** (open to all vendors) or **Invite-only**.",
+    "**Create Event (optional).** Add any **Pre-bid Meeting**, **Technical Presentation** or **Q&A Session** with its **Location**, **Date**, **Time** and a **Note**. Click **Add Event** for each one.",
+    "**Documents.** Drag in or choose the solicitation documents. Accepted formats are DOC, PDF, XLS, XLSX, ZIP, PNG and JPEG, up to 50 MB per file.",
+    "**Invite Vendors.** Select up to 15 vendors by name, email or domain. This step is skipped for Public solicitations.",
+    "**Review & Publish.** Check the summary. Use the **Edit** link in any section to go back to that step. Click **Publish**.",
+  ] },
+  { p: "The solicitation is now **Published** and invited vendors are notified." },
+
+  { h3: "Editing a solicitation" },
+  { p: "While a solicitation is a Draft, choose **Edit Solicitation** from its Actions menu or from its Overview tab. Work through the same steps and finish with **Publish Solicitation**. Once it is published, changes are made by addendum (section 4.6). A Company Admin can still edit a published solicitation." },
+
+  { h2: "4.4 Inside a solicitation" },
+  { p: "Open a solicitation with **View Details**. The header shows its name, ID, type and status." },
+  { shot: "proc-solicitation-overview", caption: "A solicitation's Overview tab" },
+  { table: {
+    widths: [28, 72],
+    head: ["Tab", "What it shows"],
+    rows: [
+      ["Overview", "Solicitation details, events, timeline, and a participation summary. **Export** downloads a report as PDF or Word."],
+      ["Vendor & Proposals", "Every invited vendor, whether they confirmed or declined, and their proposal."],
+      ["Evaluation", "Scoring progress by evaluation group and evaluator."],
+      ["Documents", "The solicitation documents, to view or download."],
+      ["Questions", "Questions from vendors and your answers."],
+      ["Addendums", "Changes issued after publication."],
+    ],
+  } },
+
+  { h3: "Vendor & Proposals" },
+  { p: "Each vendor shows as **Pending**, **Confirmed** or **Declined**. A marker beside the name tells you whether the invitation has been received. Click **View** on a vendor who has responded to open their proposal (section 4.9)." },
+  { shot: "proc-solicitation-vendors", caption: "Vendor & Proposals" },
+
+  { h3: "Evaluation" },
+  { p: "This tab follows scoring without leaving the solicitation. Expand a group to see each evaluator's status. **View** opens an evaluator's scorecard, **Remind** sends a reminder to an evaluator who has not started, and **Remove** takes an evaluator off the group. If no evaluation exists yet, click **Create Evaluation**." },
+  { shot: "proc-solicitation-evaluation", caption: "Evaluation progress inside a solicitation" },
+
+  { h2: "4.5 Answering vendor questions" },
+  { p: "Vendors can ask questions until the Question Acceptance Deadline." },
+  { steps: [
+    "Open the solicitation and click the **Questions** tab.",
+    "Click **Reply** on a question.",
+    "Type your answer and click **Send Response**.",
+  ] },
+  { p: "If the answer changes the solicitation itself, click **Respond With Addendum** instead. This opens the addendum form with the question attached." },
+  { shot: "proc-solicitation-questions", caption: "The Questions tab" },
+  { note: "Only the owner or a manager of the solicitation can reply. If the reply box is disabled, use **Manage Solicitation** on the Solicitations list first." },
+
+  { h2: "4.6 Issuing an addendum" },
+  { p: "Use an addendum to change a published solicitation: revised documents, clarifications or new deadlines." },
+  { steps: [
+    "Open the solicitation and click **Create Addendum** on the Overview or Addendums tab.",
+    "Enter a **Description** of the change.",
+    "Under **Upload New/Revised Documents**, add up to 10 files if documents have changed.",
+    "If deadlines are moving, set the new **Submission Deadline**, **Question Acceptance Deadline** or **Bid Intent Deadline**.",
+    "Click **Publish Addendum**, or **Save as Draft** to finish it later.",
+  ] },
+  { shot: "proc-create-addendum", caption: "Create Addendum" },
+  { p: "Published addendums are listed on the **Addendums** tab, where vendors can read them. A draft addendum can be changed with **Edit** or removed with **Delete**." },
+  { shot: "proc-solicitation-addendums", caption: "The Addendums tab" },
+
+  { h2: "4.7 Creating an evaluation" },
+  { p: "The evaluation defines what vendors must submit and how proposals are scored. Click **Evaluation Management**, then **Create Evaluation**. The form has four steps, and **Save as Draft** is available from step 2." },
+  { shot: "proc-create-evaluation-1", caption: "Create Evaluation, step 1: Evaluation Setup" },
+  { steps: [
+    "**Evaluation Setup.** Choose the **Solicitation**. Set the **Evaluation Start Date & Time**, which must be after the solicitation closes, and the **Evaluation End Date & Time**.",
+    "**Evaluation Groups.** Enter a **Group Name** and add up to 10 evaluators to it. To add someone who is not yet a user, type their email and choose **Add email**. Click **Add Group** for more groups, for example Technical and Commercial.",
+    "**Requested Documents.** List each document vendors must upload. Give it a **Document Title** and **Type**, choose the group that will review it, and mark whether it is **Required**. Use the **PRICING** type for the price submission. Only one pricing document is allowed, and it is always required.",
+    "**Evaluation Criteria.** Add each criterion with a **Criteria Title**, **Description** and **Type**. **Pass/Fail** criteria are marked pass or fail. **Weight** criteria carry a percentage. Assign each criterion to a group. Make sure the weights total 100%.",
+    "Click **Create Evaluation**.",
+  ] },
+  { note: "SwiftPro shows the running **Total Weight Score** but does not stop you saving if it is not 100%. Check the total before you create the evaluation." },
+
+  { h2: "4.8 Running an evaluation" },
+  { p: "On the **Evaluations** list, **All Evaluations** shows every evaluation in the company and **My Evaluations** shows your own. To work on an evaluation you do not own, click **Manage** and confirm **Take Over**." },
+  { shot: "proc-evaluations", caption: "The Evaluations list" },
+  { table: {
+    widths: [24, 76],
+    head: ["Status", "Meaning"],
+    rows: [
+      ["Draft", "Saved but not published."],
+      ["Pending", "Published. Evaluators have not started."],
+      ["Active", "At least one group has started scoring."],
+      ["Completed", "All scoring is finished."],
+    ],
+  } },
+  { p: "Click **View** to open an evaluation." },
+  { shot: "proc-evaluation-overview", caption: "An evaluation's Overview tab" },
+
+  { h3: "Telling vendors what to submit" },
+  { p: "Open the **Action** menu at the top of the evaluation and choose **Publish Submission Instruction**. This sends the list of requested documents to the vendors. **Preview** and **Download Submission Instruction** let you check it first." },
+
+  { h3: "Releasing proposals to evaluators" },
+  { p: "Proposals stay sealed until you release them." },
+  { steps: [
+    "Open the **Evaluation Groups** tab.",
+    "On a group marked **Withheld**, click **Release Group**. The button becomes available when the evaluation start date arrives.",
+    "Confirm with **Release**. The group's evaluators are notified and can now open the proposals.",
+  ] },
+  { p: "**Withhold Group** reverses this if you released a group too early." },
+  { shot: "proc-evaluation-groups", caption: "Evaluation Groups, with each group's progress and status" },
+
+  { h3: "Following progress" },
+  { table: {
+    widths: [30, 70],
+    head: ["Tab", "What it shows"],
+    rows: [
+      ["Requested Documents", "Each requested document, its group, and how many vendors have submitted it."],
+      ["Evaluation Criteria", "Each criterion with its weight, group and scoring progress. When scoring reaches 100% you can open the scorecard for that criterion."],
+      ["Evaluators", "Each evaluator's progress and status."],
+      ["Bid Comparison", "Every vendor's total price, currency, score and price ranking side by side. **Export** downloads the comparison as PDF or Word."],
+    ],
+  } },
+  { shot: "proc-evaluation-criteria", caption: "Evaluation Criteria" },
+  { shot: "proc-evaluation-bids", caption: "Bid Comparison" },
+  { p: "To change groups, documents or criteria on an evaluation you own, use **Edit Evaluation Groups**, **Edit Requested Document** or **Edit Criteria** on the relevant tab, and finish with **Update Evaluation**." },
+
+  { h2: "4.9 Reviewing a proposal and awarding the vendor" },
+  { steps: [
+    "Open the solicitation and click the **Vendor & Proposals** tab.",
+    "Click **View** beside the vendor. The **Proposal Details** page opens.",
+    "Review the **Overview** tab for the submission details, average score and criteria breakdown.",
+    "Open **Submitted Documents** to view or download what the vendor sent. **Download Submission Archive** downloads everything at once.",
+    "Open **Evaluator Scores** to see each evaluator's total. **Remind** nudges an evaluator who has not finished.",
+    "When you are ready, click **Award Vendor** and confirm.",
+  ] },
+  { shot: "proc-proposal-details", caption: "Proposal Details for one vendor" },
+  { shot: "proc-proposal-scores", caption: "Evaluator Scores on a proposal" },
+  { p: "The solicitation becomes **Awarded**. Only one vendor can be awarded per solicitation." },
+  { note: "SwiftPro warns you if you award a vendor who has no evaluator scores yet, but it does not stop you. Check the Evaluator Scores tab first." },
+
+  { h3: "Correcting or submitting on a vendor's behalf" },
+  { bullets: [
+    "**Amend**, on the Submitted Documents tab, replaces or adds a file on a vendor's submission. You must give a reason. The original and the amendment are both kept, under **Original Submission** and **Amendments**.",
+    "**Submit for Vendor** lets you enter a proposal for a vendor who could not submit it themselves. It becomes available after the submission deadline has passed.",
+  ] },
+
+  { h2: "4.10 Managing vendors" },
+  { p: "Click **Vendor Management** to see **My Vendors**." },
+  { shot: "proc-vendors", caption: "Vendor Management" },
+  { table: {
+    widths: [24, 76],
+    head: ["Status", "Meaning"],
+    rows: [
+      ["Pending", "Invited, but has not completed registration."],
+      ["Active", "Registered and able to take part."],
+      ["Inactive", "Not currently active."],
+      ["Suspended", "Blocked by your company. A suspended vendor cannot take part until unsuspended."],
+    ],
+  } },
+
+  { h3: "Adding a vendor" },
+  { steps: [
+    "Click **Add Vendor**.",
+    "On the **Single Vendor** tab, enter the **Vendor Name**, choose a **Category** and enter the **Primary Email**.",
+    "Optionally add secondary emails, which also receive solicitation messages, and a **Vendor ID**.",
+    "Click **Send Invite**.",
+  ] },
+  { shot: "admin-add-vendor", caption: "Add Vendor" },
+  { p: "The vendor appears as **Pending** and receives a registration email. To add several vendors at once, use the **Multiple Vendors** tab and upload an XLS, XLSX or CSV file. Ask your SwiftPro representative for the column layout." },
+
+  { h3: "Working with a vendor" },
+  { p: "The **Actions** menu on each vendor offers **View Vendor**, **Send Reminder** (for a Pending vendor) and **Suspend Vendor** or **Unsuspend Vendor**." },
+  { p: "**View Vendor** opens the vendor's profile with these tabs: **Overview** (address, phone, website, contact), **Documents** (files the vendor uploaded), **Submissions** (the solicitations they have responded to) and **Project Managers** (shown when the vendor has project managers). **Edit Profile** changes the vendor's name, email, phone, business type and secondary emails. If you change the email, the vendor must confirm the new address before it takes effect." },
+  { shot: "admin-vendor-detail", caption: "A vendor's profile" },
+];

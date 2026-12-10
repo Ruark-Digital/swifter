@@ -1,0 +1,77 @@
+{
+  "baseUrl": "https://staging.swiftpro.tech",
+  "roles": {
+    "admin": {
+      "email": "admin1_msg@ruarkdigital.com",
+      "preLoginShot": "00-login",
+      "steps": [
+        { "goto": "/dashboard", "shot": "admin-dashboard", "dump": true, "wait": 1500 },
+        { "goto": "/dashboard", "shot": "admin-dashboard-full", "full": true, "wait": 1500 },
+        { "goto": "/dashboard/solicitation", "shot": "admin-solicitations", "dump": true },
+        { "goto": "/dashboard/evaluation", "shot": "admin-evaluations", "dump": true },
+        { "goto": "/dashboard/project-management", "shot": "admin-projects", "dump": true },
+        { "goto": "/dashboard/contract-management", "shot": "admin-contracts", "dump": true },
+        { "goto": "/dashboard/msa", "shot": "admin-msa", "dump": true },
+        { "goto": "/dashboard/business-divisions", "shot": "admin-divisions", "dump": true },
+        { "goto": "/dashboard/user-management", "shot": "admin-users", "dump": true },
+        { "goto": "/dashboard/vendor", "shot": "admin-vendors", "dump": true },
+        { "goto": "/dashboard/profile", "shot": "admin-profile", "dump": true }
+      ]
+    },
+    "procurement": {
+      "email": "pl2_msg@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard", "shot": "proc-dashboard", "dump": true, "wait": 1500 },
+        { "goto": "/dashboard/solicitation", "shot": "proc-solicitations", "dump": true },
+        { "goto": "/dashboard/evaluation", "shot": "proc-evaluations", "dump": true },
+        { "goto": "/dashboard/vendor", "shot": "proc-vendors", "dump": true },
+        { "goto": "/dashboard/business-divisions", "shot": "proc-divisions", "dump": true }
+      ]
+    },
+    "cm": {
+      "email": "cm1_msg@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard", "shot": "cm-dashboard", "dump": true, "wait": 1500 },
+        { "goto": "/dashboard/project-management", "shot": "cm-projects", "dump": true },
+        { "goto": "/dashboard/contract-management", "shot": "cm-contracts", "dump": true },
+        { "goto": "/dashboard/msa", "shot": "cm-msa", "dump": true },
+        { "goto": "/dashboard/business-divisions", "shot": "cm-divisions", "dump": true }
+      ]
+    },
+    "approver": {
+      "email": "eng@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard", "shot": "appr-dashboard", "dump": true, "wait": 1500 },
+        { "goto": "/dashboard/contract-management", "shot": "appr-contracts", "dump": true },
+        { "goto": "/dashboard/msa", "shot": "appr-msa", "dump": true }
+      ]
+    },
+    "evaluator": {
+      "email": "ev1_msg@ruarkdigital.com",
+      "steps": [
+        { "shot": "eval-landing", "dump": true },
+        { "goto": "/dashboard/evaluation", "shot": "eval-evaluations", "dump": true }
+      ]
+    },
+    "vendor": {
+      "email": "v1_msg@ruarkdigital.com",
+      "steps": [
+        { "goto": "/dashboard", "shot": "vendor-dashboard", "dump": true, "wait": 1500 },
+        { "goto": "/dashboard/invitations", "shot": "vendor-invitations", "dump": true },
+        { "goto": "/dashboard/solicitation", "shot": "vendor-solicitations", "dump": true },
+        { "goto": "/dashboard/contract-management", "shot": "vendor-contracts", "dump": true },
+        { "goto": "/dashboard/msa", "shot": "vendor-msa", "dump": true },
+        { "goto": "/dashboard/profile", "shot": "vendor-profile", "dump": true }
+      ]
+    },
+    "pm": {
+      "email": "pm2@ruarkdigital.com",
+      "steps": [
+        { "shot": "pm-landing", "dump": true },
+        { "goto": "/dashboard", "shot": "pm-dashboard", "dump": true, "wait": 1500 },
+        { "goto": "/dashboard/contract-management", "shot": "pm-contracts", "dump": true },
+        { "goto": "/dashboard/msa", "shot": "pm-msa", "dump": true }
+      ]
+    }
+  }
+}

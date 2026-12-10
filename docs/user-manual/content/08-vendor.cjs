@@ -1,0 +1,113 @@
+module.exports = [
+  { h1: "8. Vendor" },
+  { p: "As a Vendor you use SwiftPro to respond to a client's solicitations and, once you are awarded work, to manage your side of the contract. If you work with more than one client on SwiftPro, you see all of them under one account." },
+  { table: {
+    widths: [34, 66],
+    head: ["Your menu", "What you do there"],
+    rows: [
+      ["Dashboard", "Your invitation and contract counts, pending actions and recent activity."],
+      ["Invitations", "Invitations to bid, to confirm or decline."],
+      ["Solicitation Management", "The solicitations open to you, your questions and your proposals."],
+      ["Contract Management", "Your contracts and Master Service Agreements."],
+      ["Profile", "Your business details, notifications and password."],
+    ],
+  } },
+  { shot: "vendor-dashboard", caption: "The Vendor dashboard. The Solicitation and Contracts buttons switch between bidding and contract figures." },
+
+  { h2: "8.1 Bidding from start to finish" },
+  { steps: [
+    "**Respond to the invitation**: confirm your interest or decline (section 8.2).",
+    "**Read the solicitation** and its documents (section 8.3).",
+    "**Ask questions** before the question deadline and watch for addendums (section 8.4).",
+    "**Submit your proposal** before the submission deadline (section 8.5).",
+    "**Watch for the result.** An award appears in your General Updates and the solicitation shows **Awarded**.",
+  ] },
+
+  { h2: "8.2 Responding to an invitation" },
+  { p: "Click **Invitations**. Each invitation shows the solicitation, when you were invited, the deadline and its status." },
+  { shot: "vendor-invitations", caption: "Invitations" },
+  { steps: [
+    "Click **View Details** on the invitation.",
+    "Read the **Overview** tab for the description and deadlines, and the **Documents** tab for the attached files.",
+    "Click **Confirm Interest**, then **Yes, Confirm**, to take part. Or click **Decline Invitation**, then **Yes, Decline**.",
+  ] },
+  { shot: "vendor-invitation-detail", caption: "Solicitation Details, opened from an invitation" },
+  { note: "Declining cannot be undone. If you decline by mistake, contact the client's Procurement Lead." },
+  { table: {
+    widths: [24, 76],
+    head: ["Status", "Meaning"],
+    rows: [
+      ["Invited / Pending", "Waiting for your response."],
+      ["Confirmed", "You confirmed interest and can submit a proposal."],
+      ["Declined", "You declined."],
+      ["Public", "A public solicitation you joined."],
+      ["Closed", "The solicitation has closed."],
+    ],
+  } },
+
+  { h3: "Public solicitations" },
+  { p: "Solicitations open to all vendors appear under **Solicitation Management** with the type **Public**. To take part, open the **Actions** menu on the solicitation, choose **Confirm Intent** and click **Confirm**. This is available until the bid intent deadline." },
+
+  { h2: "8.3 Reading a solicitation" },
+  { p: "Click **Solicitation Management**. **All Solicitations** lists everything open to you, and **My Solicitations** lists those you are taking part in. The **Submission Status** column shows whether you have submitted." },
+  { shot: "vendor-solicitations", caption: "Solicitations as seen by a vendor" },
+  { p: "Open a solicitation with **View Details**." },
+  { table: {
+    widths: [30, 70],
+    head: ["Tab", "What it shows"],
+    rows: [
+      ["Overview", "The solicitation's name, type, category, description, contact and any events such as a pre-bid meeting."],
+      ["Timeline Bid Details", "The submission deadline, question deadline, bid intent deadline and timezone."],
+      ["Requested Documents", "The documents you must include in your proposal."],
+      ["Questions", "Questions and answers for this solicitation."],
+      ["Addendums", "Changes the client has issued since publishing."],
+    ],
+  } },
+  { shot: "vendor-solicitation-overview", caption: "A solicitation's Overview tab" },
+  { shot: "vendor-solicitation-requested", caption: "Requested Documents" },
+
+  { h2: "8.4 Asking questions and reading addendums" },
+  { steps: [
+    "Open the solicitation and click the **Questions** tab.",
+    "Type your question in the box.",
+    "Click **Send Question**.",
+  ] },
+  { p: "Answers appear on the same tab. Questions and answers are visible to all vendors on the solicitation, so do not include confidential information. After the question deadline the box is closed." },
+  { shot: "vendor-solicitation-questions", caption: "The Questions tab" },
+  { p: "Check the **Addendums** tab before you submit. An addendum can change the documents or move a deadline. Click **View** on an addendum to read it and download any revised documents." },
+  { shot: "vendor-solicitation-addendums", caption: "The Addendums tab" },
+
+  { h2: "8.5 Submitting a proposal" },
+  { p: "Open the solicitation and click **Submit Proposal**. The page lists each requested document." },
+  { shot: "vendor-submit-proposal", caption: "Submit Proposal, listing the requested documents" },
+  { steps: [
+    "For each document row, click **Upload File** and choose the file. It must be in the format shown under **Document Type**, up to 50 MB.",
+    "For the pricing row, click **Complete Proposal**. Choose your **Currency**, then enter each line: **Item/Component**, **Description**, **Quantity**, **Unit of Measurement** and **Unit Price**. SwiftPro calculates each subtotal and the total. Click **Add More** for further lines, then **Complete Proposal**.",
+    "Check that every row marked **Yes** under **Required** has an upload.",
+    "Click **Submit Proposal**.",
+  ] },
+  { shot: "vendor-pricing-dialog", caption: "Entering pricing with Complete Proposal" },
+  { p: "To stop and continue later, click **Save as Draft**. Reopen the solicitation and click **Edit Proposal** to carry on." },
+  { note: "Once you submit, you cannot change or withdraw the proposal yourself. Check everything first. If something must be corrected after submission, contact the client's Procurement Lead, who can amend it for you." },
+  { p: "If the page says **This solicitation is not open for proposals yet**, the client has not finished setting up what to submit. Check back later or ask on the Questions tab." },
+
+  { h3: "Viewing what you submitted" },
+  { p: "Open the solicitation and click **View Proposal** to see your uploaded documents, price breakdown and total." },
+  { shot: "vendor-view-proposal", caption: "Proposal Details for a submitted proposal" },
+
+  { h2: "8.6 After the award: contracts" },
+  { p: "If you win, the client creates a contract and names one of your people as **Project Manager**. The Project Manager approves the contract for your company and then handles deliverables, invoices, changes and claims. Chapter 9 describes that work." },
+  { p: "As a Vendor you can follow every contract your company holds. On the Dashboard, click **Contracts** to see totals for All Contracts, Active, Completed, Suspended, Expired and Cancelled." },
+  { shot: "vendor-dashboard-contracts", caption: "Vendor dashboard, Contracts view" },
+  { steps: [
+    "Click **Contract Management**, then **Contracts**.",
+    "Use the cards and the **Date**, **Status** and **Company** filters to find a contract.",
+    "Open the **Actions** menu and click **View Details**.",
+  ] },
+  { shot: "vendor-contracts", caption: "The Contracts list for a Vendor" },
+  { p: "Inside the contract you can read the Overview, Compliance & Security, Documents, Amendments, Deliverables, Payment Summary, Rate Sheets, LEM, Invoice, Change Management, Claims, RFI, NCR Log and Vendor’s Reports tabs. **Export Report** downloads a summary of a tab." },
+  { shot: "vendor-contract-overview", caption: "A contract as the Vendor sees it" },
+  { shot: "vendor-contract-payment-summary", caption: "Payment Summary tab" },
+  { note: "The Vendor role is read-only inside a contract. To submit an invoice, deliverable, change or claim you need the **Project Manager** role on that contract. If you hold both roles, switch to Project Manager with the role switcher at the top of the page. If nobody at your company has access, ask the client’s Contract Manager to assign a Project Manager." },
+  { p: "**Master Service Agreements (MSA)** lists any MSAs your company holds with the client. Open one to read its terms and the tabs that apply to it." },
+];

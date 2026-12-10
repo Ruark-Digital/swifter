@@ -1,0 +1,529 @@
+{
+ "baseUrl": "https://staging.swiftpro.tech",
+ "roles": {
+  "evaluator": {
+   "email": "ev1_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "clickSel": "header button:has-text(\"Approver\") >> nth=0"
+    },
+    {
+     "clickRole": [
+      "menuitem",
+      "Evaluator"
+     ],
+     "wait": 2500
+    },
+    {
+     "goto": "/dashboard/evaluation",
+     "wait": 2500
+    },
+    {
+     "clickSel": "tbody tr >> nth=3 >> td >> nth=-1 >> button",
+     "wait": 1200
+    },
+    {
+     "scrollTo": "tbody tbody",
+     "shot": "eval-assigned-expanded",
+     "dump": true
+    },
+    {
+     "goto": "/dashboard/evaluation/submitted-documents/6ab1618aa100646b7ad10668/6ab1618aa100646b7ad10666/6a6451e46f58815b1ecc14ea",
+     "wait": 2500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Evaluation Criteria"
+     ],
+     "wait": 1200
+    },
+    {
+     "clickSel": "main :text-is(\"Health and Safety\")",
+     "shot": "eval-criteria-open",
+     "dump": true,
+     "full": true,
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Pricing Breakdown"
+     ],
+     "shot": "eval-pricing",
+     "dump": true,
+     "wait": 1500
+    }
+   ]
+  },
+  "cm": {
+   "email": "cm1_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Amendments"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create Amendment"
+     ],
+     "shot": "cm-create-amendment",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create Change"
+     ],
+     "shot": "cm-create-change",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create Claim"
+     ],
+     "shot": "cm-create-claim",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "RFI"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Issue RFI"
+     ],
+     "shot": "cm-issue-rfi",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "NCR Log"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create NCR"
+     ],
+     "shot": "cm-create-ncr",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Approvers"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Add Approver"
+     ],
+     "shot": "cm-add-approver",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Documents"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Upload Documents"
+     ],
+     "shot": "cm-upload-documents",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Payment Summary"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Update Savings"
+     ],
+     "shot": "cm-update-savings",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "button",
+      "Suspend Contract"
+     ],
+     "shot": "cm-suspend-dialog",
+     "dump": true,
+     "wait": 1000
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "button",
+      "Change PM"
+     ],
+     "shot": "cm-change-pm",
+     "dump": true,
+     "wait": 1000
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "goto": "/dashboard/contract-management/6ac8e67c01cda2fa892116c5",
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "button",
+      "Edit Contract"
+     ],
+     "shot": "cm-wizard-1",
+     "dump": true,
+     "wait": 2500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-2",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-3",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-4",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-5",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-6",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-7",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-8",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "[role=dialog] button:text-is(\"Continue\")",
+     "shot": "cm-wizard-signatories",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "clickSel": "button:text-is(\"Continue to Review\")",
+     "shot": "cm-wizard-9",
+     "dump": true,
+     "wait": 1500
+    },
+    {
+     "press": "Escape",
+     "wait": 800
+    },
+    {
+     "press": "Escape",
+     "wait": 800
+    }
+   ]
+  },
+  "pm": {
+   "email": "v1pm_msg@ruarkdigital.com",
+   "steps": [
+    {
+     "goto": "/dashboard/contract-management/6ad94ace6ab0316b74ef6e98",
+     "wait": 1500
+    },
+    {
+     "clickRole": [
+      "button",
+      "Approve Contract"
+     ],
+     "shot": "pm-approve-dialog",
+     "dump": true,
+     "wait": 1000
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "goto": "/dashboard/contract-management/6a6cfa51cfbedafceac0b017",
+     "wait": 1500,
+     "shot": "pm-published-overview",
+     "dump": true
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Invoice"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Submit Invoice"
+     ],
+     "shot": "pm-submit-invoice",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Change Management"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create Change"
+     ],
+     "shot": "pm-create-change",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Claims"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Create Claim"
+     ],
+     "shot": "pm-create-claim",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "RFI"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Issue RFI"
+     ],
+     "shot": "pm-issue-rfi",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "LEM"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Submit LEM"
+     ],
+     "shot": "pm-submit-lem",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Rate Sheets"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Submit Rate Sheet"
+     ],
+     "shot": "pm-submit-rate-sheet",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Vendor’s Reports"
+     ],
+     "wait": 800
+    },
+    {
+     "clickRole": [
+      "button",
+      "Submit Report"
+     ],
+     "shot": "pm-submit-report",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "press": "Escape",
+     "wait": 500
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Deliverables"
+     ],
+     "shot": "pm-published-deliverables",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Payment Summary"
+     ],
+     "shot": "pm-published-payment",
+     "dump": true,
+     "wait": 1200
+    },
+    {
+     "clickRole": [
+      "tab",
+      "Compliance & Security"
+     ],
+     "shot": "pm-published-compliance",
+     "dump": true,
+     "wait": 1200
+    }
+   ]
+  }
+ }
+}
